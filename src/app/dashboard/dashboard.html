@@ -1,0 +1,46 @@
+<div class="dashboard-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Overview of your task management activity.</p>
+    </div>
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="summary-cards">
+
+    <div class="card total-card">
+      <div class="card-icon">📋</div>
+      <p>Total Tasks</p>
+      <h2>{{ totalTasks }}</h2>
+      <span>All assigned tasks</span>
+    </div>
+
+    <div class="card pending-card">
+      <div class="card-icon">⏳</div>
+      <p>Pending Tasks</p>
+      <h2>{{ pendingTasks }}</h2>
+      <span>Tasks yet to complete</span>
+    </div>
+
+    <div class="card completed-card">
+      <div class="card-icon">✓</div>
+      <p>Completed Tasks</p>
+      <h2>{{ completedTasks }}</h2>
+      <span>Successfully completed</span>
+    </div>
+
+    <div class="card overdue-card">
+      <div class="card-icon">⚠</div>
+      <p>Overdue Tasks</p>
+      <h2>{{ overdueTasks }}</h2>
+      <span>Past their due date</span>
+    </div>
+
+  </div>
+
+</div>

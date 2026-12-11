@@ -1,0 +1,116 @@
+
+<div class="create-task-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Create New Task</h1>
+      <p>Add a new task and manage your work efficiently.</p>
+    </div>
+  </div>
+
+  <div class="form-card">
+
+    <div class="form-card-header">
+      <h2>Task Information</h2>
+      <p>Enter the details of your new task.</p>
+    </div>
+
+    <div class="success-message" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
+
+      <div class="form-group">
+        <label for="title">Task Title <span>*</span></label>
+
+        <input
+          id="title"
+          type="text"
+          formControlName="title"
+          placeholder="Enter task title"
+        >
+
+        @if (
+          taskForm.get('title')?.touched &&
+          taskForm.get('title')?.hasError('required')
+        ) {
+          <small>Task title is required.</small>
+        }
+
+        @if (
+          taskForm.get('title')?.touched &&
+          taskForm.get('title')?.hasError('minlength')
+        ) {
+          <small>Minimum 3 characters required.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="dueDate">Due Date</label>
+
+        <input
+          id="dueDate"
+          type="date"
+          formControlName="dueDate"
+        >
+
+        <small class="helper-text">
+          Select the deadline for completing this task.
+        </small>
+      </div>
+
+      @if (authService.isAdmin()) {
+        <div class="form-group">
+          <label for="assignedToUserId">Assign To</label>
+
+          <select
+            id="assignedToUserId"
+            formControlName="assignedToUserId"
+          >
+            <option [ngValue]="null">Select a user (Optional)</option>
+
+            @for (user of users; track user.userId) {
+              <option [ngValue]="user.userId">
+                {{ user.fullName }} ({{ user.email }})
+              </option>
+            }
+          </select>
+
+          @if (isLoadingUsers) {
+            <small>Loading users...</small>
+          }
+
+          <small class="helper-text">
+            Select the registered user responsible for this task.
+          </small>
+        </div>
+      }
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="cancel-button"
+          routerLink="/tasks"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="create-button"
+          [disabled]="taskForm.invalid || isLoadingUsers"
+        >
+          Create Task
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

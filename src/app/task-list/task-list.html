@@ -1,0 +1,233 @@
+
+<div class="task-page">
+
+  <div class="page-header">
+    <div>
+      <h1>{{ isAdmin ? 'All Tasks' : 'My Tasks' }}</h1>
+      <p>{{ isAdmin ? 'Manage and track all team tasks.' : 'Manage and track your daily work.' }}</p>
+    </div>
+
+    <button class="create-button" routerLink="/create-task">
+      + Create Task
+    </button>
+  </div>
+
+  <div class="success-message" *ngIf="successMessage()">
+    {{ successMessage() }}
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage()">
+    {{ errorMessage() }}
+  </div>
+
+  <div class="task-summary">
+
+    <div class="summary-card">
+      <span>Total Tasks</span>
+      <h2>{{ apiTasks().length }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>Pending</span>
+      <h2>{{ apiTasks().filter(task => !task.isCompleted).length }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>Completed</span>
+      <h2>{{ apiTasks().filter(task => task.isCompleted).length }}</h2>
+    </div>
+
+  </div>
+
+  <div class="task-section">
+
+    <div class="section-header">
+      <div>
+        <h2>{{ isAdmin ? 'All Tasks' : 'My Tasks' }}</h2>
+        <p>{{ isAdmin ? 'All tasks from the database' : 'Tasks created by you or assigned to you' }}</p>
+      </div>
+
+      <button
+        class="refresh-button"
+        (click)="loadApiTasks()"
+        [disabled]="isLoading()">
+        Refresh
+      </button>
+    </div>
+
+    <div class="task-filters">
+
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input
+          type="text"
+          placeholder="Search tasks by title..."
+          [value]="searchText()"
+          (input)="searchText.set($any($event.target).value)"
+        >
+      </div>
+
+      <div class="filter-box">
+        <label for="statusFilter">Status</label>
+        <select
+          id="statusFilter"
+          [value]="statusFilter()"
+          (change)="statusFilter.set($any($event.target).value)">
+
+          <option value="all">All Tasks</option>
+          <option value="pending">Pending</option>
+          <option value="completed">Completed</option>
+
+        </select>
+      </div>
+
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading">
+        Loading tasks, please wait...
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="empty-state">
+        <p>{{ errorMessage() }}</p>
+        <button (click)="loadApiTasks()">Try Again</button>
+      </div>
+    }
+
+    @if (!isLoading() && !errorMessage()) {
+
+      @if (apiTasks().length > 0) {
+
+        @if (filteredTasks().length > 0) {
+
+          <div class="task-table" [class.admin-table]="isAdmin">
+
+            <div class="table-header">
+              <span>Task</span>
+              <span>Task ID</span>
+              @if (isAdmin) {
+  <span>Assigned To</span>
+}
+              <span>Status</span>
+              <span>Actions</span>
+            </div>
+
+            @for (task of filteredTasks(); track task.id) {
+
+              <div class="task-row">
+
+                <div class="task-name">
+                  <strong>{{ task.title }}</strong>
+                </div>
+
+                <span class="task-id">
+                  #{{ task.id }}
+                </span>
+                @if (isAdmin) {
+  <span class="assigned-user">
+    {{ task.assignedTo || 'Not assigned' }}
+  </span>
+}
+
+                <span
+                  class="status"
+                  [class.completed]="task.isCompleted"
+                  [class.pending]="!task.isCompleted">
+                  {{ task.isCompleted ? 'Completed' : 'Pending' }}
+                </span>
+
+                <div class="task-actions">
+
+                  <button
+                    type="button"
+                    class="view-button"
+                    (click)="viewTask(task.id)">
+                    View
+                  </button>
+
+                  <button
+                    type="button"
+                    class="edit-button"
+                    (click)="editTask(task.id)">
+                    Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-button"
+                    (click)="deleteApiTask(task.id)">
+                    Delete
+                  </button>
+
+                </div>
+
+              </div>
+
+            }
+
+          </div>
+
+        } @else {
+
+          <div class="empty-state">
+            <h3>No matching tasks</h3>
+            <p>Try another search or status filter.</p>
+          </div>
+
+        }
+
+      } @else {
+
+        <div class="empty-state">
+          <h3>No tasks yet</h3>
+          <p>Create your first task to get started.</p>
+
+          <button routerLink="/create-task">
+            Create Task
+          </button>
+        </div>
+
+      }
+
+    }
+
+  </div>
+
+  @if (showDeleteDialog()) {
+
+    <div class="dialog-overlay">
+
+      <div class="delete-dialog">
+
+        <h2>Delete Task?</h2>
+
+        <p>
+          Are you sure you want to delete this task?
+          This action cannot be undone.
+        </p>
+
+        <div class="dialog-actions">
+
+          <button
+            class="cancel-button"
+            (click)="cancelDelete()">
+            Cancel
+          </button>
+
+          <button
+            class="delete-button"
+            (click)="confirmDelete()">
+            Delete
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

@@ -1,0 +1,159 @@
+
+<div class="signup-page">
+
+  <div class="signup-container">
+
+    <section class="signup-branding">
+      <div class="brand">
+        <div class="brand-icon">✓</div>
+        <span>TaskFlow</span>
+      </div>
+
+      <div class="branding-content">
+        <span class="branding-label">START SOMETHING GREAT</span>
+        <h1>Make room<br>for <span>better work.</span></h1>
+        <p>Create your workspace, organize your tasks and bring your goals closer every day.</p>
+      </div>
+
+      <div class="branding-footer">
+        Organize. Focus. Achieve.
+      </div>
+
+      <div class="brand-circle circle-one"></div>
+      <div class="brand-circle circle-two"></div>
+    </section>
+
+    <section class="signup-form-section">
+
+      <div class="signup-card">
+
+        <div class="mobile-brand">
+          <div class="brand-icon">✓</div>
+          <span>TaskFlow</span>
+        </div>
+
+        <div class="form-heading">
+          <span class="welcome-label">GET STARTED</span>
+          <h2>Create your account</h2>
+          <p>Join TaskFlow and make your work more organized.</p>
+        </div>
+
+        <form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+
+          <div class="form-group">
+            <label>Full Name</label>
+            <input
+              type="text"
+              formControlName="fullName"
+              placeholder="Enter your full name"
+            >
+
+            @if (signupForm.get('fullName')?.touched &&
+                 signupForm.get('fullName')?.hasError('required')) {
+              <small>Full name is required.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Email Address</label>
+            <input
+              type="email"
+              formControlName="email"
+              placeholder="Enter your email"
+            >
+
+            @if (signupForm.get('email')?.touched &&
+                 signupForm.get('email')?.hasError('required')) {
+              <small>Email is required.</small>
+            }
+
+            @if (signupForm.get('email')?.touched &&
+                 signupForm.get('email')?.hasError('email')) {
+              <small>Enter a valid email address.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Password</label>
+
+            <div class="password-wrapper">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                formControlName="password"
+                placeholder="Create a password"
+              >
+
+              <button
+                type="button"
+                class="show-password"
+                (click)="showPassword = !showPassword">
+                {{ showPassword ? 'Hide' : 'Show' }}
+              </button>
+            </div>
+
+            @if (signupForm.get('password')?.touched &&
+                 signupForm.get('password')?.hasError('required')) {
+              <small>Password is required.</small>
+            }
+
+            @if (signupForm.get('password')?.touched &&
+                 signupForm.get('password')?.hasError('minlength')) {
+              <small>Password must contain at least 8 characters.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input
+              type="password"
+              formControlName="confirmPassword"
+              placeholder="Confirm your password"
+            >
+
+            @if (signupForm.get('confirmPassword')?.touched &&
+                 signupForm.get('confirmPassword')?.hasError('required')) {
+              <small>Please confirm your password.</small>
+            }
+
+            @if (signupForm.get('confirmPassword')?.touched &&
+                 signupForm.hasError('passwordMismatch')) {
+              <small>Passwords do not match.</small>
+            }
+          </div>
+
+          @if (errorMessage) {
+            <p class="error-message">{{ errorMessage }}</p>
+          }
+
+          @if (successMessage) {
+            <p class="success-message">{{ successMessage }}</p>
+          }
+
+          <button
+            type="submit"
+            class="signup-button"
+            [disabled]="isLoading">
+            {{ isLoading ? 'Creating account...' : 'Create Account' }}
+            <span>→</span>
+          </button>
+
+        </form>
+
+        <p class="account-text">
+          Already have an account?
+          <a routerLink="/login">Sign In</a>
+        </p>
+
+        <div class="form-footer">
+          <span></span>
+          <p>TaskFlow · Your productivity workspace</p>
+          <span></span>
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>

@@ -1,0 +1,72 @@
+
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+
+export interface LoginResponse {
+  message: string;
+  token: string;
+  userId: number;
+  fullName: string;
+  email: string;
+  role: string;
+}
+
+export interface RegisterResponse {
+  message: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+
+  private http = inject(HttpClient);
+
+  private apiUrl = 'https://localhost:7255/api/Auth';
+
+  isLoggedIn = signal(!!localStorage.getItem('token'));
+  role = signal<string | null>(localStorage.getItem('role'));
+
+  login(email: string, password: string): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(
+      `${this.apiUrl}/login`,
+      { email, password }
+    ).pipe(
+      tap(response => {
+  localStorage.setItem('token', response.token);
+  localStorage.setItem('role', response.role);
+  this.isLoggedIn.set(true);
+  this.role.set(response.role);
+})
+    );
+  }
+
+  
+
+register(
+  fullName: string,
+  email: string,
+  password: string
+): Observable<string> {
+  return this.http.post(
+    `${this.apiUrl}/register`,
+    {
+      fullName,
+      email,
+      password
+    },
+    { responseType: 'text' }
+  );
+}
+
+isAdmin(): boolean {
+  return this.role() === 'Admin';
+}
+  logout() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('role');
+  this.isLoggedIn.set(false);
+  this.role.set(null);
+}
+}

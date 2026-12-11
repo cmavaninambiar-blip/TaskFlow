@@ -1,0 +1,113 @@
+
+<div class="projects-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Projects</h1>
+      <p>Manage your projects and track their timelines.</p>
+    </div>
+  </div>
+
+  @if (successMessage()) {
+    <div class="success-message">{{ successMessage() }}</div>
+  }
+
+  @if (errorMessage()) {
+    <div class="error-message">{{ errorMessage() }}</div>
+  }
+
+  <div class="project-form-card">
+    <h2>{{ isEditing() ? 'Edit Project' : 'Add New Project' }}</h2>
+
+    <form [formGroup]="projectForm"
+          (ngSubmit)="isEditing() ? updateProject() : addProject()">
+
+      <div class="form-group">
+        <label>Project Name</label>
+        <input
+          type="text"
+          formControlName="pro_Name"
+          placeholder="Enter project name"
+        />
+
+        @if (projectForm.get('pro_Name')?.touched &&
+             projectForm.get('pro_Name')?.invalid) {
+          <small>Project name is required (maximum 100 characters).</small>
+        }
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date" formControlName="startDate" />
+        </div>
+
+        <div class="form-group">
+          <label>End Date</label>
+          <input type="date" formControlName="endDate" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit">
+          {{ isEditing() ? 'Update Project' : 'Add Project' }}
+        </button>
+
+        @if (isEditing()) {
+          <button type="button" class="cancel-btn" (click)="cancelEdit()">
+            Cancel
+          </button>
+        }
+      </div>
+
+    </form>
+  </div>
+
+  <div class="projects-list-card">
+    <h2>All Projects</h2>
+
+    @if (isLoading()) {
+      <p>Loading projects...</p>
+    } @else if (projects().length === 0) {
+      <p>No projects found. Add your first project!</p>
+    } @else {
+
+      <div class="projects-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Project Name</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (project of projects(); track project.pro_Id) {
+              <tr>
+                <td>{{ project.pro_Id }}</td>
+                <td>{{ project.pro_Name }}</td>
+                <td>{{ project.startDate ? (project.startDate | date:'dd MMM yyyy') : '-' }}</td>
+                <td>{{ project.endDate ? (project.endDate | date:'dd MMM yyyy') : '-' }}</td>
+                <td>
+                  <button type="button" class="edit-btn"
+                    (click)="editProject(project)">
+                    Edit
+                  </button>
+
+                  <button type="button" class="delete-btn"
+                    (click)="deleteProject(project.pro_Id)">
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+</div>

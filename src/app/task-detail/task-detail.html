@@ -1,0 +1,86 @@
+
+<div class="task-detail-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Task Details</h1>
+      <p>View your task information.</p>
+    </div>
+
+    <button class="back-button" (click)="goBack()">
+      Back to Tasks
+    </button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading">
+      Loading task details...
+    </div>
+  }
+
+  @if (!isLoading() && errorMessage()) {
+    <div class="error-message">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (!isLoading() && task()) {
+
+    <div class="detail-card">
+
+      <div class="detail-header">
+        <h2>{{ task()!.title }}</h2>
+
+        <span
+          class="status"
+          [class.completed]="task()!.isCompleted"
+          [class.pending]="!task()!.isCompleted">
+          {{ task()!.isCompleted ? 'Completed' : 'Pending' }}
+        </span>
+      </div>
+
+      <div class="detail-content">
+
+        <div class="detail-item">
+          <span>Task ID</span>
+          <strong>#{{ task()!.id }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Task Title</span>
+          <strong>{{ task()!.title }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Status</span>
+          <strong>
+            {{ task()!.isCompleted ? 'Completed' : 'Pending' }}
+          </strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Due Date</span>
+          <strong>
+            {{ task()!.dueDate ? (task()!.dueDate | date:'dd MMM yyyy') : 'Not set' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <div class="detail-actions">
+        <button
+          class="edit-button"
+          [routerLink]="['/edit-task', task()!.id]">
+          Edit Task
+        </button>
+
+        <button class="back-button" (click)="goBack()">
+          Back to Tasks
+        </button>
+      </div>
+
+    </div>
+
+  }
+
+</div>

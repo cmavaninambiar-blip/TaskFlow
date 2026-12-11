@@ -1,0 +1,19 @@
+
+<h3>{{ task.title }}</h3>
+
+<p [style.color]="task.status === 'Completed' ? 'green' : 'red'">
+  Status: {{ task.status }}
+</p>
+
+<p>Priority: {{ task.priority }}</p>
+
+<hr>
+
+<button (click)="markCompleted()">
+  Mark Completed
+</button>
+
+<a [routerLink]="['/tasks', task.id]">View Details</a>
+
+<a [routerLink]="['/edit-task', task.id]">Edit</a>
+

@@ -1,0 +1,89 @@
+
+<div class="edit-task-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Edit Task</h1>
+      <p>Update your task details.</p>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="message">Loading task...</div>
+  } @else {
+
+    @if (errorMessage()) {
+      <div class="error-message">{{ errorMessage() }}</div>
+    }
+
+    @if (successMessage()) {
+      <div class="success-message">{{ successMessage() }}</div>
+    }
+
+    @if (!errorMessage() || taskForm.get('title')?.value) {
+      <div class="form-card">
+
+        <form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
+
+          <div class="form-group">
+            <label for="title">Task Title</label>
+            <input
+              id="title"
+              type="text"
+              formControlName="title"
+              placeholder="Enter task title"
+            >
+
+            @if (taskForm.get('title')?.touched &&
+                 taskForm.get('title')?.hasError('required')) {
+              <small class="field-error">Task title is required.</small>
+            }
+
+            @if (taskForm.get('title')?.touched &&
+                 taskForm.get('title')?.hasError('minlength')) {
+              <small class="field-error">Minimum 3 characters required.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="status">Task Status</label>
+            <select id="status" formControlName="isCompleted">
+              <option [ngValue]="false">Pending</option>
+              <option [ngValue]="true">Completed</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="dueDate">Due Date</label>
+            <input
+              id="dueDate"
+              type="date"
+              formControlName="dueDate"
+            >
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="submit"
+              class="update-btn"
+              [disabled]="taskForm.invalid || isSaving() || isLoading()"
+            >
+              {{ isSaving() ? 'Updating...' : 'Update Task' }}
+            </button>
+
+            <button
+              type="button"
+              class="cancel-btn"
+              (click)="cancel()"
+            >
+              Cancel
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    }
+  }
+
+</div>
