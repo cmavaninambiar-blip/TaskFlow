@@ -35,7 +35,8 @@ export class EditTask implements OnInit {
     isCompleted: new FormControl(false, {
       nonNullable: true
     }),
-    dueDate: new FormControl('')
+    dueDate: new FormControl(''),
+priority: new FormControl<'Low' | 'Medium' | 'High'>('Medium', Validators.required)
   });
 
   ngOnInit(): void {
@@ -62,7 +63,8 @@ export class EditTask implements OnInit {
         this.taskForm.patchValue({
           title: task.title,
           isCompleted: task.isCompleted,
-          dueDate: task.dueDate?.split('T')[0] ?? ''
+          dueDate: task.dueDate?.split('T')[0] ?? '',
+          priority: task.priority ?? 'Medium'
         });
 
         this.isLoading.set(false);
@@ -85,7 +87,8 @@ export class EditTask implements OnInit {
       id: this.taskId,
       title: this.taskForm.value.title!.trim(),
       isCompleted: this.taskForm.value.isCompleted!,
-      dueDate: this.taskForm.value.dueDate || null
+      dueDate: this.taskForm.value.dueDate || null,
+      priority: this.taskForm.value.priority ?? 'Medium'
     };
 
     this.isSaving.set(true);

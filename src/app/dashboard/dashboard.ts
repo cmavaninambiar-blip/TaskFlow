@@ -1,5 +1,5 @@
 
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject,ChangeDetectorRef } from '@angular/core';
 import { ApiService } from '../api';
 import { CommonModule } from '@angular/common';
 
@@ -13,21 +13,27 @@ export class Dashboard implements OnInit {
 
   private apiService = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
-
   totalTasks = 0;
   pendingTasks = 0;
   completedTasks = 0;
   overdueTasks: number | string = 'N/A';
+
+  isLoading = false;
   errorMessage = '';
 
   ngOnInit(): void {
+    this.loadDashboard();
+  }
+
+  loadDashboard(): void {
+
+    this.isLoading = true;
+    this.errorMessage = '';
 
     this.apiService.getAllTasksForAdmin().subscribe({
 
       next: (tasks) => {
-
-        console.log('Dashboard API response:', tasks);
-
+        console.log('Dashboard tasks:', tasks);
         this.totalTasks = tasks.length;
 
         this.completedTasks = tasks.filter(
@@ -53,16 +59,16 @@ export class Dashboard implements OnInit {
           return dueDate < today;
         }).length;
 
-        console.log('Total:', this.totalTasks);
-        console.log('Pending:', this.pendingTasks);
-        console.log('Completed:', this.completedTasks);
-        console.log('Overdue:', this.overdueTasks);
-
+        this.isLoading = false;
         this.cdr.detectChanges();
       },
 
       error: (error) => {
-        this.errorMessage = error.message;
+
+        console.error('Dashboard loading error:', error);
+
+        this.errorMessage = 'Unable to load dashboard data. Please try again.';
+        this.isLoading = false;
         this.cdr.detectChanges();
       }
 

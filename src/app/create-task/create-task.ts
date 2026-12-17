@@ -22,16 +22,16 @@ export class CreateTask implements OnInit {
 
   successMessage = '';
   errorMessage = '';
-
+  usersErrorMessage = '';
   users: AppUser[] = [];
   isLoadingUsers = false;
+  isSubmitting = false;
 
   constructor(
     private apiService: ApiService,
     public authService: AuthService,
     private router: Router,
     private cdr: ChangeDetectorRef
-    
   ) {}
 
   taskForm = new FormGroup({
@@ -40,7 +40,8 @@ export class CreateTask implements OnInit {
       Validators.minLength(3)
     ]),
     dueDate: new FormControl(''),
-    assignedToUserId: new FormControl<number | null>(null)
+    assignedToUserId: new FormControl<number | null>(null),
+    priority: new FormControl<'Low' | 'Medium' | 'High'>('Medium', Validators.required)
   });
 
   ngOnInit(): void {
@@ -51,6 +52,7 @@ export class CreateTask implements OnInit {
 
   loadUsers(): void {
     this.isLoadingUsers = true;
+    this.usersErrorMessage = '';
 
     this.apiService.getUsers().subscribe({
       next: (users) => {
@@ -60,7 +62,7 @@ export class CreateTask implements OnInit {
       },
       error: (error) => {
         console.error('Users API Error:', error);
-        this.errorMessage = 'Unable to load users.';
+        this.usersErrorMessage = 'Unable to load users. Please try again.';
         this.isLoadingUsers = false;
         this.cdr.detectChanges();
       }
@@ -68,37 +70,49 @@ export class CreateTask implements OnInit {
   }
 
   onSubmit(): void {
+
     this.successMessage = '';
     this.errorMessage = '';
 
-    if (this.taskForm.valid) {
-
-      const newTask: ApiTask = {
-        id: 0,
-        title: this.taskForm.value.title ?? '',
-        isCompleted: false,
-        dueDate: this.taskForm.value.dueDate || null,
-        assignedToUserId: this.authService.isAdmin()
-          ? this.taskForm.value.assignedToUserId ?? null
-          : null
-      };
-
-      this.apiService.addTask(newTask).subscribe({
-        next: (response) => {
-          console.log('Task Created:', response);
-          this.successMessage = 'Task created successfully!';
-          this.cdr.detectChanges();
-
-          setTimeout(() => {
-            this.router.navigate(['/tasks']);
-          }, 1000);
-        },
-        error: (error) => {
-          console.error('POST API Error:', error);
-          this.errorMessage = 'Unable to create task!';
-          this.cdr.detectChanges();
-        }
-      });
+    if (this.taskForm.invalid) {
+      this.taskForm.markAllAsTouched();
+      return;
     }
+
+    if (this.isSubmitting) {
+      return;
+    }
+
+    const newTask: ApiTask = {
+      id: 0,
+      title: this.taskForm.value.title ?? '',
+      isCompleted: false,
+      dueDate: this.taskForm.value.dueDate || null,
+      priority: this.taskForm.value.priority ?? 'Medium',
+      assignedToUserId: this.authService.isAdmin()
+        ? this.taskForm.value.assignedToUserId ?? null
+        : null
+    };
+
+    this.isSubmitting = true;
+
+    this.apiService.addTask(newTask).subscribe({
+      next: (response) => {
+        console.log('Task Created:', response);
+        this.successMessage = 'Task created successfully!';
+        this.isSubmitting = false;
+        this.cdr.detectChanges();
+
+        setTimeout(() => {
+          this.router.navigate(['/tasks']);
+        }, 1000);
+      },
+      error: (error) => {
+        console.error('POST API Error:', error);
+        this.errorMessage = 'Unable to create task. Please try again.';
+        this.isSubmitting = false;
+        this.cdr.detectChanges();
+      }
+    });
   }
 }

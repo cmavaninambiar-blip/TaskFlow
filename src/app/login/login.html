@@ -54,7 +54,7 @@
             }
 
             @if (loginForm.get('email')?.touched &&
-                 loginForm.get('email')?.hasError('email')) {
+                 loginForm.get('email')?.hasError('pattern')) {
               <small>Enter a valid email address.</small>
             }
           </div>

@@ -17,23 +17,26 @@
   </div>
 
   <div class="error-message" *ngIf="errorMessage()">
-    {{ errorMessage() }}
-  </div>
+  {{ errorMessage() }}
+  <button type="button" (click)="loadApiTasks()">
+    Try Again
+  </button>
+</div>
 
   <div class="task-summary">
 
     <div class="summary-card">
       <span>Total Tasks</span>
-      <h2>{{ apiTasks().length }}</h2>
+      <h2>{{ totalRecords() }}</h2>
     </div>
 
     <div class="summary-card">
-      <span>Pending</span>
+      <span>Pending (Current Page)</span>
       <h2>{{ apiTasks().filter(task => !task.isCompleted).length }}</h2>
     </div>
 
     <div class="summary-card">
-      <span>Completed</span>
+      <span>Completed (Current Page)</span>
       <h2>{{ apiTasks().filter(task => task.isCompleted).length }}</h2>
     </div>
 
@@ -72,7 +75,7 @@
         <select
           id="statusFilter"
           [value]="statusFilter()"
-          (change)="statusFilter.set($any($event.target).value)">
+          (change)="changeStatusFilter($any($event.target).value)">
 
           <option value="all">All Tasks</option>
           <option value="pending">Pending</option>
@@ -89,12 +92,7 @@
       </div>
     }
 
-    @if (errorMessage()) {
-      <div class="empty-state">
-        <p>{{ errorMessage() }}</p>
-        <button (click)="loadApiTasks()">Try Again</button>
-      </div>
-    }
+    
 
     @if (!isLoading() && !errorMessage()) {
 
@@ -107,9 +105,11 @@
             <div class="table-header">
               <span>Task</span>
               <span>Task ID</span>
+
               @if (isAdmin) {
-  <span>Assigned To</span>
-}
+                <span>Assigned To</span>
+              }
+
               <span>Status</span>
               <span>Actions</span>
             </div>
@@ -125,11 +125,12 @@
                 <span class="task-id">
                   #{{ task.id }}
                 </span>
+
                 @if (isAdmin) {
-  <span class="assigned-user">
-    {{ task.assignedTo || 'Not assigned' }}
-  </span>
-}
+                  <span class="assigned-user">
+                    {{ task.assignedTo || 'Not assigned' }}
+                  </span>
+                }
 
                 <span
                   class="status"
@@ -177,6 +178,54 @@
           </div>
 
         }
+
+        <div class="pagination">
+
+          <div class="pagination-info">
+            Showing page {{ currentPage() }} of {{ totalPages() }}
+            ({{ totalRecords() }} tasks)
+          </div>
+
+          <div class="pagination-controls">
+
+            <button
+              type="button"
+              class="pagination-button"
+              (click)="previousPage()"
+              [disabled]="currentPage() === 1 || isLoading()">
+              Previous
+            </button>
+
+            <span class="current-page">
+              {{ currentPage() }}
+            </span>
+
+            <button
+              type="button"
+              class="pagination-button"
+              (click)="nextPage()"
+              [disabled]="currentPage() >= totalPages() || isLoading()">
+              Next
+            </button>
+
+          </div>
+
+          <div class="page-size-control">
+            <label for="pageSize">Tasks per page</label>
+
+            <select
+              id="pageSize"
+              [value]="pageSize()"
+              (change)="changePageSize(+$any($event.target).value)">
+
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+
+            </select>
+          </div>
+
+        </div>
 
       } @else {
 

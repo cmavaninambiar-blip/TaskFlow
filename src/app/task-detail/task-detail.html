@@ -19,10 +19,14 @@
   }
 
   @if (!isLoading() && errorMessage()) {
-    <div class="error-message">
-      {{ errorMessage() }}
-    </div>
-  }
+  <div class="error-message">
+    {{ errorMessage() }}
+
+    <button type="button" (click)="loadTask()">
+      Try Again
+    </button>
+  </div>
+}
 
   @if (!isLoading() && task()) {
 
@@ -64,9 +68,12 @@
             {{ task()!.dueDate ? (task()!.dueDate | date:'dd MMM yyyy') : 'Not set' }}
           </strong>
         </div>
-
+         <div class="detail-item">
+  <span>Priority</span>
+  <strong>{{ task()!.priority ?? 'Not set' }}</strong>
+</div>
       </div>
-
+       
       <div class="detail-actions">
         <button
           class="edit-button"

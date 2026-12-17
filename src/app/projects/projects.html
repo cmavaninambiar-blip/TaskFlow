@@ -31,8 +31,13 @@
         />
 
         @if (projectForm.get('pro_Name')?.touched &&
-             projectForm.get('pro_Name')?.invalid) {
-          <small>Project name is required (maximum 100 characters).</small>
+             projectForm.get('pro_Name')?.hasError('required')) {
+          <small>Project name is required.</small>
+        }
+
+        @if (projectForm.get('pro_Name')?.touched &&
+             projectForm.get('pro_Name')?.hasError('maxlength')) {
+          <small>Project name cannot exceed 100 characters.</small>
         }
       </div>
 
@@ -45,6 +50,11 @@
         <div class="form-group">
           <label>End Date</label>
           <input type="date" formControlName="endDate" />
+
+          @if (projectForm.touched &&
+               projectForm.hasError('endDateBeforeStartDate')) {
+            <small>End date cannot be earlier than start date.</small>
+          }
         </div>
       </div>
 

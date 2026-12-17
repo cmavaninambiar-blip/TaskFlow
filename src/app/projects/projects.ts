@@ -1,8 +1,25 @@
 
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators,
+  AbstractControl,
+  ValidationErrors
+} from '@angular/forms';
 import { ApiService, Project, CreateProject } from '../api';
+
+function dateRangeValidator(control: AbstractControl): ValidationErrors | null {
+  const startDate = control.get('startDate')?.value;
+  const endDate = control.get('endDate')?.value;
+
+  if (startDate && endDate && endDate < startDate) {
+    return { endDateBeforeStartDate: true };
+  }
+
+  return null;
+}
 
 @Component({
   selector: 'app-projects',
@@ -23,9 +40,14 @@ export class Projects implements OnInit {
   selectedProjectId: number | null = null;
 
   projectForm = this.fb.group({
-    pro_Name: ['', [Validators.required, Validators.maxLength(100)]],
+    pro_Name: ['', [
+      Validators.required,
+      Validators.maxLength(100)
+    ]],
     startDate: [''],
     endDate: ['']
+  }, {
+    validators: dateRangeValidator
   });
 
   ngOnInit(): void {
@@ -66,6 +88,9 @@ export class Projects implements OnInit {
         this.successMessage.set('Project added successfully!');
         this.projectForm.reset();
         this.loadProjects();
+        setTimeout(() => {
+    this.successMessage.set('');
+  }, 3000);
       },
       error: error => {
         console.error(error);
@@ -115,6 +140,9 @@ export class Projects implements OnInit {
       next: () => {
         this.successMessage.set('Project deleted successfully!');
         this.loadProjects();
+        setTimeout(() => {
+    this.successMessage.set('');
+  }, 3000);
       },
       error: error => {
         console.error(error);

@@ -1,3 +1,4 @@
+
 <div class="dashboard-page">
 
   <div class="page-header">
@@ -11,7 +12,11 @@
     {{ errorMessage }}
   </div>
 
-  <div class="summary-cards">
+  <div *ngIf="isLoading" class="loading-message">
+    Loading dashboard...
+  </div>
+
+  <div class="summary-cards" *ngIf="!isLoading && !errorMessage">
 
     <div class="card total-card">
       <div class="card-icon">📋</div>

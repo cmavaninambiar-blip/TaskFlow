@@ -91,4 +91,11 @@
   .summary-cards {
     grid-template-columns: 1fr;
   }
+
+  .loading-message {
+  text-align: center;
+  padding: 30px;
+  color: #64748b;
+  font-size: 15px;
+}
 }

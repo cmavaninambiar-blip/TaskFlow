@@ -162,3 +162,60 @@ th {
     min-width: 650px;
   }
 }
+
+.delete-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.delete-confirm-box {
+  background: white;
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+}
+
+.delete-confirm-box h2 {
+  margin-bottom: 16px;
+  color: #1e293b;
+}
+
+.delete-confirm-box p {
+  color: #475569;
+  line-height: 1.6;
+}
+
+.confirm-note {
+  font-size: 13px;
+  color: #64748b;
+  margin-bottom: 24px;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.confirm-actions button {
+  margin-right: 0;
+}
+
+.delete-confirm-box .delete-button {
+  background: #dc2626;
+  color: white;
+}
+
+.delete-confirm-box .cancel-button {
+  background: #e2e8f0;
+  color: #334155;
+}

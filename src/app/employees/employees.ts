@@ -16,20 +16,36 @@ export class Employees implements OnInit {
   private apiService = inject(ApiService);
 
   employees = signal<Employee[]>([]);
+  deletedEmployees = signal<Employee[]>([]);
+
   isLoading = signal(false);
   errorMessage = signal('');
   successMessage = signal('');
+
   isEditing = signal(false);
   selectedEmployeeId: number | null = null;
 
+  employeeToDelete = signal<Employee | null>(null);
+
   employeeForm = this.fb.group({
-    emp_Name: ['', [Validators.required, Validators.maxLength(50)]],
-    age: [null as number | null],
-    designation: ['']
+    emp_Name: ['', [
+      Validators.required,
+      Validators.maxLength(50)
+    ]],
+    age: [null as number | null, [
+      Validators.required,
+      Validators.min(18),
+      Validators.max(100)
+    ]],
+    designation: ['', [
+      Validators.required,
+      Validators.maxLength(50)
+    ]]
   });
 
   ngOnInit(): void {
     this.loadEmployees();
+    this.loadDeletedEmployees();
   }
 
   loadEmployees(): void {
@@ -45,6 +61,18 @@ export class Employees implements OnInit {
         console.error(error);
         this.errorMessage.set('Unable to load employees.');
         this.isLoading.set(false);
+      }
+    });
+  }
+
+  loadDeletedEmployees(): void {
+    this.apiService.getDeletedEmployees().subscribe({
+      next: data => {
+        this.deletedEmployees.set(data);
+      },
+      error: error => {
+        console.error(error);
+        this.errorMessage.set('Unable to load deleted employees.');
       }
     });
   }
@@ -110,25 +138,66 @@ export class Employees implements OnInit {
     });
   }
 
- deleteEmployee(id: number): void {
-  this.errorMessage.set('');
-  this.successMessage.set('');
+  requestDelete(employee: Employee): void {
+    this.employeeToDelete.set(employee);
+    this.errorMessage.set('');
+    this.successMessage.set('');
+  }
 
-  this.apiService.deleteEmployee(id).subscribe({
-    next: () => {
-      this.successMessage.set('Employee deleted successfully!');
-      this.loadEmployees();
-    },
-    error: error => {
-      console.error(error);
-      this.errorMessage.set(
-        error.status === 409
-          ? 'This employee has assigned tasks. Reassign or remove those tasks first.'
-          : 'Unable to delete employee.'
-      );
+  cancelDelete(): void {
+    this.employeeToDelete.set(null);
+  }
+
+  confirmDelete(): void {
+    const employee = this.employeeToDelete();
+
+    if (!employee) {
+      return;
     }
-  });
-}
+
+    this.apiService.deleteEmployee(employee.emp_Id).subscribe({
+      next: () => {
+        this.successMessage.set('Employee moved to deleted employees successfully!');
+        setTimeout(() => {
+  this.successMessage.set('');
+}, 3000);
+        this.employeeToDelete.set(null);
+        this.loadEmployees();
+        this.loadDeletedEmployees();
+      },
+      error: error => {
+        console.error(error);
+
+        this.employeeToDelete.set(null);
+
+        this.errorMessage.set(
+          error.status === 409
+            ? 'This employee has assigned tasks. Reassign or remove those tasks first.'
+            : 'Unable to delete employee.'
+        );
+      }
+    });
+  }
+
+  restoreEmployee(id: number): void {
+    this.errorMessage.set('');
+    this.successMessage.set('');
+
+    this.apiService.restoreEmployee(id).subscribe({
+      next: () => {
+        this.successMessage.set('Employee restored successfully!');
+        setTimeout(() => {
+  this.successMessage.set('');
+}, 3000);
+        this.loadEmployees();
+        this.loadDeletedEmployees();
+      },
+      error: error => {
+        console.error(error);
+        this.errorMessage.set('Unable to restore employee.');
+      }
+    });
+  }
 
   cancelEdit(): void {
     this.isEditing.set(false);

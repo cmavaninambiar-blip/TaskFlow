@@ -26,26 +26,25 @@ export class TaskList {
   searchText = signal('');
   statusFilter = signal('all');
 
+  currentPage = signal(1);
+  pageSize = signal(5);
+  totalRecords = signal(0);
+  totalPages = signal(0);
+
   filteredTasks = computed(() => {
     const search = this.searchText().toLowerCase().trim();
-    const status = this.statusFilter();
 
-    return this.apiTasks().filter(task => {
-      const matchesSearch = task.title.toLowerCase().includes(search);
-
-      const matchesStatus =
-        status === 'all' ||
-        (status === 'completed' && task.isCompleted) ||
-        (status === 'pending' && !task.isCompleted);
-
-      return matchesSearch && matchesStatus;
-    });
+    return this.apiTasks().filter(task =>
+      task.title.toLowerCase().includes(search)
+    );
   });
 
   isLoading = signal(false);
   errorMessage = signal('');
   successMessage = signal('');
+
   isAdmin = this.authService.isAdmin();
+
   showDeleteDialog = signal(false);
   selectedTaskId: number | null = null;
 
@@ -60,29 +59,79 @@ export class TaskList {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
+    const selectedStatus = this.statusFilter();
+
+    let backendStatus: string | undefined;
+
+    if (selectedStatus === 'completed') {
+      backendStatus = 'Completed';
+    } else if (selectedStatus === 'pending') {
+      backendStatus = 'Pending';
+    }
+
     const tasksRequest = this.authService.isAdmin()
-      ? this.apiService.getAllTasksForAdmin()
-      : this.apiService.getTasks();
+      ? this.apiService.getPaginatedTasksForAdmin(
+          this.currentPage(),
+          this.pageSize(),
+          backendStatus
+        )
+      : this.apiService.getPaginatedTasksForUser(
+          this.currentPage(),
+          this.pageSize(),
+          backendStatus
+        );
 
     tasksRequest
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => {
-          this.isLoading.set(false);
-        })
+        finalize(() => this.isLoading.set(false))
       )
       .subscribe({
-        next: (data) => {
-          console.log('Loaded tasks:', data);
-          this.apiTasks.set(data);
+        next: (response) => {
+          console.log('Loaded tasks:', response);
+
+          this.apiTasks.set(response.tasks);
+          this.totalRecords.set(response.totalRecords);
+          this.totalPages.set(response.totalPages);
+          this.currentPage.set(response.pageNumber);
         },
         error: (error) => {
           console.error('API Error:', error);
+
           this.errorMessage.set(
             'Unable to load tasks. Please try again.'
           );
         }
       });
+  }
+
+  changeStatusFilter(status: string) {
+    this.statusFilter.set(status);
+    this.currentPage.set(1);
+    this.loadApiTasks();
+  }
+
+  goToPage(page: number) {
+    if (page < 1 || page > this.totalPages()) {
+      return;
+    }
+
+    this.currentPage.set(page);
+    this.loadApiTasks();
+  }
+
+  previousPage() {
+    this.goToPage(this.currentPage() - 1);
+  }
+
+  nextPage() {
+    this.goToPage(this.currentPage() + 1);
+  }
+
+  changePageSize(size: number) {
+    this.pageSize.set(size);
+    this.currentPage.set(1);
+    this.loadApiTasks();
   }
 
   viewTask(id: number): void {
@@ -110,12 +159,23 @@ export class TaskList {
       .subscribe({
         next: () => {
           this.successMessage.set('Task deleted successfully!');
+          
           this.errorMessage.set('');
 
           this.showDeleteDialog.set(false);
           this.selectedTaskId = null;
 
+          if (
+            this.apiTasks().length === 1 &&
+            this.currentPage() > 1
+          ) {
+            this.currentPage.update(page => page - 1);
+          }
+
           this.loadApiTasks();
+          setTimeout(() => {
+    this.successMessage.set('');
+  }, 3000);
         },
         error: (error) => {
           console.error('Delete API Error:', error);

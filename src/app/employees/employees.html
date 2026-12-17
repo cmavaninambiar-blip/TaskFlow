@@ -30,8 +30,12 @@
                  formControlName="emp_Name"
                  placeholder="Enter employee name">
 
-          <small *ngIf="employeeForm.controls.emp_Name.touched && employeeForm.controls.emp_Name.invalid">
-            Employee name is required (maximum 50 characters).
+          <small *ngIf="employeeForm.controls.emp_Name.touched && employeeForm.controls.emp_Name.hasError('required')">
+            Employee name is required.
+          </small>
+
+          <small *ngIf="employeeForm.controls.emp_Name.touched && employeeForm.controls.emp_Name.hasError('maxlength')">
+            Employee name cannot exceed 50 characters.
           </small>
         </div>
 
@@ -40,6 +44,18 @@
           <input type="number"
                  formControlName="age"
                  placeholder="Enter age">
+
+          <small *ngIf="employeeForm.controls.age.touched && employeeForm.controls.age.hasError('required')">
+            Age is required.
+          </small>
+
+          <small *ngIf="employeeForm.controls.age.touched && employeeForm.controls.age.hasError('min')">
+            Age must be at least 18.
+          </small>
+
+          <small *ngIf="employeeForm.controls.age.touched && employeeForm.controls.age.hasError('max')">
+            Age cannot exceed 100.
+          </small>
         </div>
 
         <div class="form-group">
@@ -47,6 +63,14 @@
           <input type="text"
                  formControlName="designation"
                  placeholder="Enter designation">
+
+          <small *ngIf="employeeForm.controls.designation.touched && employeeForm.controls.designation.hasError('required')">
+            Designation is required.
+          </small>
+
+          <small *ngIf="employeeForm.controls.designation.touched && employeeForm.controls.designation.hasError('maxlength')">
+            Designation cannot exceed 50 characters.
+          </small>
         </div>
 
       </div>
@@ -101,7 +125,7 @@
             </button>
 
             <button class="delete-button"
-                    (click)="deleteEmployee(employee.emp_Id)">
+                    (click)="requestDelete(employee)">
               Delete
             </button>
           </td>
@@ -114,6 +138,85 @@
         </tr>
       </tbody>
     </table>
+
+  </div>
+
+  <div class="employee-list-card">
+
+    <div class="list-header">
+      <h2>Deleted Employees</h2>
+      <span>Deleted: {{ deletedEmployees().length }}</span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Designation</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let employee of deletedEmployees()">
+          <td>{{ employee.emp_Id }}</td>
+          <td>{{ employee.emp_Name }}</td>
+          <td>{{ employee.age ?? '-' }}</td>
+          <td>{{ employee.designation || '-' }}</td>
+
+          <td>
+            <button class="edit-button"
+                    (click)="restoreEmployee(employee.emp_Id)">
+              Restore
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="deletedEmployees().length === 0">
+          <td colspan="5" class="empty-message">
+            No deleted employees.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <div class="delete-confirm-overlay" *ngIf="employeeToDelete()">
+
+    <div class="delete-confirm-box">
+
+      <h2>Confirm Delete</h2>
+
+      <p>
+        Are you sure you want to delete
+        <strong>{{ employeeToDelete()?.emp_Name }}</strong>?
+      </p>
+
+      <p class="confirm-note">
+        This employee will be moved to Deleted Employees.
+        You can restore them later.
+      </p>
+
+      <div class="confirm-actions">
+
+        <button type="button"
+                class="cancel-button"
+                (click)="cancelDelete()">
+          Cancel
+        </button>
+
+        <button type="button"
+                class="delete-button"
+                (click)="confirmDelete()">
+          Yes, Delete
+        </button>
+
+      </div>
+
+    </div>
 
   </div>
 

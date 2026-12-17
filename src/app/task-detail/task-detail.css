@@ -34,7 +34,7 @@
   align-items: center;
   border-bottom: 1px solid #e2e8f0;
   padding-bottom: 20px;
-  margin-bottom: 20px;
+  margin-bottom: 32px;
   gap: 15px;
 }
 
@@ -46,13 +46,15 @@
 .detail-content {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 25px;
+  column-gap: 35px;
+  row-gap: 30px;
 }
 
 .detail-item {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
 }
 
 .detail-item span {

@@ -1,6 +1,6 @@
 
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import {
   Observable,
   map,
@@ -15,8 +15,28 @@ export interface ApiTask {
   title: string;
   isCompleted: boolean;
   dueDate: string | null;
+  priority?: 'Low' | 'Medium' | 'High';
   assignedToUserId?: number | null;
   assignedTo?: string | null;
+}
+
+export interface PaginatedTasksResponse {
+  tasks: ApiTask[];
+  totalRecords: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface DatabaseTaskResponse {
+  taskId: number;
+  task_Name: string;
+  emp_Id?: number | null;
+  pro_Id?: number | null;
+  status: string | null;
+  assignedTo?: string | null;
+  dueDate: string | null;
+  priority: 'Low' | 'Medium' | 'High' | null;
 }
 
 export interface AppUser {
@@ -79,18 +99,94 @@ export class ApiService {
   }
 
   getAllTasksForAdmin(): Observable<ApiTask[]> {
-    return this.http.get<AdminTaskResponse[]>(
-      `${this.apiUrl}/admin/all-tasks`
+    return this.getPaginatedTasksForAdmin().pipe(
+      map(response => response.tasks)
+    );
+  }
+
+  getPaginatedTasksForAdmin(
+    pageNumber: number = 1,
+    pageSize: number = 5,
+    status?: string
+  ): Observable<PaginatedTasksResponse> {
+
+    let params = new HttpParams()
+      .set('pageNumber', pageNumber)
+      .set('pageSize', pageSize);
+
+    if (status && status !== 'All') {
+      params = params.set('status', status);
+    }
+
+    return this.http.get<{
+      tasks: DatabaseTaskResponse[];
+      totalRecords: number;
+      pageNumber: number;
+      pageSize: number;
+      totalPages: number;
+    }>(
+      `${this.apiUrl}/admin/all-tasks`,
+      { params }
     ).pipe(
-      map(tasks =>
-        tasks.map(task => ({
+      map(response => ({
+        ...response,
+        tasks: response.tasks.map(task => ({
           id: task.taskId,
           title: task.task_Name,
           isCompleted: task.status === 'Completed',
-          dueDate: null,
+          dueDate: task.dueDate,
+          priority: task.priority ?? undefined,
           assignedTo: task.assignedTo
         }))
-      )
+      }))
+    );
+  }
+
+  getPaginatedTasksForUser(
+    pageNumber: number = 1,
+    pageSize: number = 5,
+    status?: string,
+    sortBy?: string,
+    sortOrder?: string
+  ): Observable<PaginatedTasksResponse> {
+
+    let params = new HttpParams()
+      .set('pageNumber', pageNumber)
+      .set('pageSize', pageSize);
+
+    if (status && status !== 'All') {
+      params = params.set('status', status);
+    }
+
+    if (sortBy) {
+      params = params.set('sortBy', sortBy);
+    }
+
+    if (sortOrder) {
+      params = params.set('sortOrder', sortOrder);
+    }
+
+    return this.http.get<{
+      tasks: DatabaseTaskResponse[];
+      totalRecords: number;
+      pageNumber: number;
+      pageSize: number;
+      totalPages: number;
+    }>(
+      `${this.apiUrl}/database-tasks`,
+      { params }
+    ).pipe(
+      map(response => ({
+        ...response,
+        tasks: response.tasks.map(task => ({
+          id: task.taskId,
+          title: task.task_Name,
+          isCompleted: task.status === 'Completed',
+          dueDate: task.dueDate,
+          priority: task.priority ?? undefined,
+          assignedTo: task.assignedTo ?? null
+        }))
+      }))
     );
   }
 
@@ -144,6 +240,18 @@ export class ApiService {
   getEmployees(): Observable<Employee[]> {
     return this.http.get<Employee[]>(this.employeeUrl);
   }
+
+  getDeletedEmployees(): Observable<Employee[]> {
+  return this.http.get<Employee[]>(`${this.employeeUrl}/deleted`);
+}
+
+restoreEmployee(id: number): Observable<string> {
+  return this.http.put(
+    `${this.employeeUrl}/${id}/restore`,
+    {},
+    { responseType: 'text' }
+  );
+}
 
   addEmployee(employee: CreateEmployee): Observable<any> {
     return this.http.post<any>(this.employeeUrl, employee);

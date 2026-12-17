@@ -68,9 +68,9 @@
             }
 
             @if (signupForm.get('email')?.touched &&
-                 signupForm.get('email')?.hasError('email')) {
-              <small>Enter a valid email address.</small>
-            }
+     signupForm.get('email')?.hasError('pattern')) {
+  <small>Enter a valid email address.</small>
+}
           </div>
 
           <div class="form-group">
