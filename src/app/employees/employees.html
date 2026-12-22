@@ -3,21 +3,34 @@
 
   <div class="page-header">
     <div>
+      <span class="eyebrow">TEAM MANAGEMENT</span>
       <h1>Employees</h1>
-      <p>Manage your team members.</p>
+      <p>Manage your team members and their information.</p>
+    </div>
+
+    <div class="header-count">
+      <span class="count-number">{{ employees().length }}</span>
+      <span class="count-label">Total Employees</span>
     </div>
   </div>
 
   <div class="success-message" *ngIf="successMessage()">
-    {{ successMessage() }}
+    <span>✓</span> {{ successMessage() }}
   </div>
 
   <div class="error-message" *ngIf="errorMessage()">
-    {{ errorMessage() }}
+    <span>!</span> {{ errorMessage() }}
   </div>
 
-  <div class="employee-form-card">
-    <h2>{{ isEditing() ? 'Edit Employee' : 'Add Employee' }}</h2>
+  <section class="employee-form-card">
+
+    <div class="section-heading">
+      <div class="heading-icon">+</div>
+      <div>
+        <h2>{{ isEditing() ? 'Edit Employee' : 'Add New Employee' }}</h2>
+        <p>{{ isEditing() ? 'Update employee information.' : 'Enter the details to add a team member.' }}</p>
+      </div>
+    </div>
 
     <form [formGroup]="employeeForm"
           (ngSubmit)="isEditing() ? updateEmployee() : addEmployee()">
@@ -25,10 +38,12 @@
       <div class="form-grid">
 
         <div class="form-group">
-          <label>Employee Name</label>
-          <input type="text"
-                 formControlName="emp_Name"
-                 placeholder="Enter employee name">
+          <label for="emp_Name">Employee Name</label>
+          <input
+            id="emp_Name"
+            type="text"
+            formControlName="emp_Name"
+            placeholder="Enter employee name">
 
           <small *ngIf="employeeForm.controls.emp_Name.touched && employeeForm.controls.emp_Name.hasError('required')">
             Employee name is required.
@@ -40,10 +55,12 @@
         </div>
 
         <div class="form-group">
-          <label>Age</label>
-          <input type="number"
-                 formControlName="age"
-                 placeholder="Enter age">
+          <label for="age">Age</label>
+          <input
+            id="age"
+            type="number"
+            formControlName="age"
+            placeholder="Enter age">
 
           <small *ngIf="employeeForm.controls.age.touched && employeeForm.controls.age.hasError('required')">
             Age is required.
@@ -59,10 +76,12 @@
         </div>
 
         <div class="form-group">
-          <label>Designation</label>
-          <input type="text"
-                 formControlName="designation"
-                 placeholder="Enter designation">
+          <label for="designation">Designation</label>
+          <input
+            id="designation"
+            type="text"
+            formControlName="designation"
+            placeholder="Enter designation">
 
           <small *ngIf="employeeForm.controls.designation.touched && employeeForm.controls.designation.hasError('required')">
             Designation is required.
@@ -75,120 +94,165 @@
 
       </div>
 
-      <button type="submit" class="add-button">
-        {{ isEditing() ? 'Update Employee' : '+ Add Employee' }}
-      </button>
+      <div class="form-actions">
+        <button type="submit" class="primary-button">
+          {{ isEditing() ? '✓ Update Employee' : '+ Add Employee' }}
+        </button>
 
-      <button *ngIf="isEditing()"
-              type="button"
-              class="cancel-button"
-              (click)="cancelEdit()">
-        Cancel
-      </button>
+        <button
+          *ngIf="isEditing()"
+          type="button"
+          class="secondary-button"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+      </div>
 
     </form>
-  </div>
+  </section>
 
-  <div class="employee-list-card">
+  <section class="employee-list-card">
 
     <div class="list-header">
-      <h2>Employee List</h2>
-      <span>Total Employees: {{ employees().length }}</span>
+      <div>
+        <h2>Team Members</h2>
+        <p>View and manage your employee records.</p>
+      </div>
+
+      <span class="total-badge">{{ employees().length }} Employees</span>
     </div>
 
-    <div *ngIf="isLoading()" class="empty-message">
-      Loading employees...
+    <div *ngIf="isLoading()" class="loading-state">
+      <div class="loader"></div>
+      <span>Loading employees...</span>
     </div>
 
-    <table *ngIf="!isLoading()">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Name</th>
-          <th>Age</th>
-          <th>Designation</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
+    <ng-container *ngIf="!isLoading()">
 
-      <tbody>
-        <tr *ngFor="let employee of employees()">
-          <td>{{ employee.emp_Id }}</td>
-          <td>{{ employee.emp_Name }}</td>
-          <td>{{ employee.age ?? '-' }}</td>
-          <td>{{ employee.designation || '-' }}</td>
+      <div class="table-wrapper" *ngIf="employees().length > 0">
 
-          <td class="actions">
-            <button class="edit-button"
+        <table>
+          <thead>
+            <tr>
+              <th>EMPLOYEE ID</th>
+              <th>EMPLOYEE</th>
+              <th>AGE</th>
+              <th>DESIGNATION</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let employee of paginatedEmployees()">
+
+              <td>
+                <span class="employee-id">#{{ employee.emp_Id }}</span>
+              </td>
+
+              <td>
+                <div class="employee-info">
+                  <span class="employee-name">{{ employee.emp_Name }}</span>
+                </div>
+              </td>
+
+              <td>
+                <span class="age-value">{{ employee.age ?? '-' }}</span>
+              </td>
+
+              <td>
+                <span class="designation-badge">
+                  {{ employee.designation || 'Not specified' }}
+                </span>
+              </td>
+
+              <td>
+                <div class="actions">
+                  <button
+                    type="button"
+                    class="edit-button"
                     (click)="editEmployee(employee)">
-              Edit
-            </button>
+                    Edit
+                  </button>
 
-            <button class="delete-button"
+                  <button
+                    type="button"
+                    class="delete-button"
                     (click)="requestDelete(employee)">
-              Delete
-            </button>
-          </td>
-        </tr>
+                    Delete
+                  </button>
+                </div>
+              </td>
 
-        <tr *ngIf="employees().length === 0">
-          <td colspan="5" class="empty-message">
-            No employees available.
-          </td>
-        </tr>
-      </tbody>
-    </table>
+            </tr>
+          </tbody>
+        </table>
 
-  </div>
+      </div>
 
-  <div class="employee-list-card">
+      <div *ngIf="employees().length === 0" class="empty-state">
+        <div class="empty-icon">👥</div>
+        <h3>No employees found</h3>
+        <p>Add your first employee using the form above.</p>
+      </div>
 
-    <div class="list-header">
-      <h2>Deleted Employees</h2>
-      <span>Deleted: {{ deletedEmployees().length }}</span>
-    </div>
+      <div class="pagination" *ngIf="employees().length > 0">
 
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Name</th>
-          <th>Age</th>
-          <th>Designation</th>
-          <th>Action</th>
-        </tr>
-      </thead>
+        <div class="pagination-info">
+          Showing page <strong>{{ currentPage() }}</strong> of
+          <strong>{{ totalPages() }}</strong>
+          <span>({{ totalRecords() }} employees)</span>
+        </div>
 
-      <tbody>
-        <tr *ngFor="let employee of deletedEmployees()">
-          <td>{{ employee.emp_Id }}</td>
-          <td>{{ employee.emp_Name }}</td>
-          <td>{{ employee.age ?? '-' }}</td>
-          <td>{{ employee.designation || '-' }}</td>
+        <div class="pagination-controls">
 
-          <td>
-            <button class="edit-button"
-                    (click)="restoreEmployee(employee.emp_Id)">
-              Restore
-            </button>
-          </td>
-        </tr>
+          <button
+            type="button"
+            class="pagination-button"
+            (click)="previousPage()"
+            [disabled]="currentPage() === 1 || isLoading()">
+            ← Previous
+          </button>
 
-        <tr *ngIf="deletedEmployees().length === 0">
-          <td colspan="5" class="empty-message">
-            No deleted employees.
-          </td>
-        </tr>
-      </tbody>
-    </table>
+          <span class="current-page">{{ currentPage() }}</span>
 
-  </div>
+          <button
+            type="button"
+            class="pagination-button"
+            (click)="nextPage()"
+            [disabled]="currentPage() >= totalPages() || isLoading()">
+            Next →
+          </button>
+
+        </div>
+
+        <div class="page-size-control">
+          <label for="employeePageSize">Rows per page</label>
+
+          <select
+            id="employeePageSize"
+            [value]="pageSize()"
+            (change)="changePageSize(+$any($event.target).value)">
+
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+
+          </select>
+        </div>
+
+      </div>
+
+    </ng-container>
+
+  </section>
 
   <div class="delete-confirm-overlay" *ngIf="employeeToDelete()">
 
     <div class="delete-confirm-box">
 
-      <h2>Confirm Delete</h2>
+      <div class="warning-icon">!</div>
+
+      <h2>Delete Employee?</h2>
 
       <p>
         Are you sure you want to delete
@@ -202,15 +266,17 @@
 
       <div class="confirm-actions">
 
-        <button type="button"
-                class="cancel-button"
-                (click)="cancelDelete()">
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="cancelDelete()">
           Cancel
         </button>
 
-        <button type="button"
-                class="delete-button"
-                (click)="confirmDelete()">
+        <button
+          type="button"
+          class="confirm-delete-button"
+          (click)="confirmDelete()">
           Yes, Delete
         </button>
 

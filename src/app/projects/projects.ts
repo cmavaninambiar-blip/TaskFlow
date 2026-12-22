@@ -1,5 +1,5 @@
 
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormBuilder,
@@ -8,7 +8,9 @@ import {
   AbstractControl,
   ValidationErrors
 } from '@angular/forms';
+
 import { ApiService, Project, CreateProject } from '../api';
+import { AuthService } from '../auth';
 
 function dateRangeValidator(control: AbstractControl): ValidationErrors | null {
   const startDate = control.get('startDate')?.value;
@@ -31,6 +33,9 @@ export class Projects implements OnInit {
 
   private fb = inject(FormBuilder);
   private apiService = inject(ApiService);
+  private authService = inject(AuthService);
+
+  isAdmin = computed(() => this.authService.isAdmin());
 
   projects = signal<Project[]>([]);
   isLoading = signal(false);
@@ -38,6 +43,46 @@ export class Projects implements OnInit {
   successMessage = signal('');
   isEditing = signal(false);
   selectedProjectId: number | null = null;
+
+  currentPage = signal(1);
+  pageSize = signal(5);
+
+  totalPages(): number {
+    return Math.max(
+      1,
+      Math.ceil(this.projects().length / this.pageSize())
+    );
+  }
+
+  totalRecords(): number {
+    return this.projects().length;
+  }
+
+  paginatedProjects(): Project[] {
+    const startIndex = (this.currentPage() - 1) * this.pageSize();
+
+    return this.projects().slice(
+      startIndex,
+      startIndex + this.pageSize()
+    );
+  }
+
+  previousPage(): void {
+    if (this.currentPage() > 1) {
+      this.currentPage.update(page => page - 1);
+    }
+  }
+
+  nextPage(): void {
+    if (this.currentPage() < this.totalPages()) {
+      this.currentPage.update(page => page + 1);
+    }
+  }
+
+  changePageSize(value: number): void {
+    this.pageSize.set(value);
+    this.currentPage.set(1);
+  }
 
   projectForm = this.fb.group({
     pro_Name: ['', [
@@ -61,6 +106,11 @@ export class Projects implements OnInit {
     this.apiService.getProjects().subscribe({
       next: data => {
         this.projects.set(data);
+
+        if (this.currentPage() > this.totalPages()) {
+          this.currentPage.set(this.totalPages());
+        }
+
         this.isLoading.set(false);
       },
       error: error => {
@@ -72,6 +122,8 @@ export class Projects implements OnInit {
   }
 
   addProject(): void {
+    if (!this.isAdmin()) return;
+
     if (this.projectForm.invalid) {
       this.projectForm.markAllAsTouched();
       return;
@@ -87,10 +139,12 @@ export class Projects implements OnInit {
       next: () => {
         this.successMessage.set('Project added successfully!');
         this.projectForm.reset();
+        this.currentPage.set(1);
         this.loadProjects();
+
         setTimeout(() => {
-    this.successMessage.set('');
-  }, 3000);
+          this.successMessage.set('');
+        }, 3000);
       },
       error: error => {
         console.error(error);
@@ -100,6 +154,8 @@ export class Projects implements OnInit {
   }
 
   editProject(project: Project): void {
+    if (!this.isAdmin()) return;
+
     this.isEditing.set(true);
     this.selectedProjectId = project.pro_Id;
 
@@ -111,6 +167,8 @@ export class Projects implements OnInit {
   }
 
   updateProject(): void {
+    if (!this.isAdmin()) return;
+
     if (this.projectForm.invalid || this.selectedProjectId === null) {
       this.projectForm.markAllAsTouched();
       return;
@@ -127,6 +185,10 @@ export class Projects implements OnInit {
         this.successMessage.set('Project updated successfully!');
         this.cancelEdit();
         this.loadProjects();
+
+        setTimeout(() => {
+          this.successMessage.set('');
+        }, 3000);
       },
       error: error => {
         console.error(error);
@@ -136,13 +198,16 @@ export class Projects implements OnInit {
   }
 
   deleteProject(id: number): void {
+    if (!this.isAdmin()) return;
+
     this.apiService.deleteProject(id).subscribe({
       next: () => {
         this.successMessage.set('Project deleted successfully!');
         this.loadProjects();
+
         setTimeout(() => {
-    this.successMessage.set('');
-  }, 3000);
+          this.successMessage.set('');
+        }, 3000);
       },
       error: error => {
         console.error(error);

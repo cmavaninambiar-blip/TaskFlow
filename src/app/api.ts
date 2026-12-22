@@ -39,6 +39,14 @@ export interface DatabaseTaskResponse {
   priority: 'Low' | 'Medium' | 'High' | null;
 }
 
+export interface PaginatedDatabaseTasksResponse {
+  tasks: DatabaseTaskResponse[];
+  totalRecords: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+}
+
 export interface AppUser {
   userId: number;
   fullName: string;
@@ -71,11 +79,35 @@ export interface CreateProject {
   endDate: string | null;
 }
 
+export interface PaginatedProjectsResponse {
+  projects: Project[];
+  totalRecords: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+}
+
 export interface AdminTaskResponse {
   taskId: number;
   task_Name: string;
   status: string | null;
   assignedTo: string | null;
+}
+
+export interface DashboardSummary {
+  totalTasks: number;
+  pendingTasks: number;
+  completedTasks: number;
+  overdueTasks: number;
+  totalEmployees: number;
+  totalProjects: number;
+}
+
+export interface ImportResult {
+  imported: number;
+  skipped: number;
+  failed: number;
+  errors: string[];
 }
 
 @Injectable({
@@ -87,11 +119,41 @@ export class ApiService {
   private authUrl = 'https://localhost:7255/api/Auth';
   private employeeUrl = 'https://localhost:7255/api/Employees';
   private projectUrl = 'https://localhost:7255/api/Projects';
+  private importUrl = 'https://localhost:7255/api/Import';
 
   constructor(private http: HttpClient) {}
 
   getUsers(): Observable<AppUser[]> {
     return this.http.get<AppUser[]>(`${this.authUrl}/users`);
+  }
+
+  importEmployees(employees: CreateEmployee[]): Observable<ImportResult> {
+    return this.http.post<ImportResult>(
+      `${this.importUrl}/employees`,
+      employees
+    );
+  }
+
+  importProjects(projects: CreateProject[]): Observable<ImportResult> {
+    return this.http.post<ImportResult>(
+      `${this.importUrl}/projects`,
+      projects
+    );
+  }
+
+  importTasks(tasks: {
+    task_Name: string;
+    emp_Id: number | null;
+    pro_Id: number | null;
+    status: string;
+    dueDate: string | null;
+    priority: string;
+    assignedToUserId: number | null;
+  }[]): Observable<ImportResult> {
+    return this.http.post<ImportResult>(
+      `${this.importUrl}/tasks`,
+      tasks
+    );
   }
 
   getTasks(): Observable<ApiTask[]> {
@@ -104,27 +166,32 @@ export class ApiService {
     );
   }
 
+  getAdminDashboardSummary(): Observable<DashboardSummary> {
+    return this.http.get<DashboardSummary>(
+      `${this.apiUrl}/admin/dashboard-summary`
+    );
+  }
+
   getPaginatedTasksForAdmin(
     pageNumber: number = 1,
     pageSize: number = 5,
-    status?: string
+    status?: string,
+    search?: string
   ): Observable<PaginatedTasksResponse> {
 
     let params = new HttpParams()
       .set('pageNumber', pageNumber)
       .set('pageSize', pageSize);
 
-    if (status && status !== 'All') {
+    if (status && status.toLowerCase() !== 'all') {
       params = params.set('status', status);
     }
 
-    return this.http.get<{
-      tasks: DatabaseTaskResponse[];
-      totalRecords: number;
-      pageNumber: number;
-      pageSize: number;
-      totalPages: number;
-    }>(
+    if (search?.trim()) {
+      params = params.set('search', search.trim());
+    }
+
+    return this.http.get<PaginatedDatabaseTasksResponse>(
       `${this.apiUrl}/admin/all-tasks`,
       { params }
     ).pipe(
@@ -133,7 +200,7 @@ export class ApiService {
         tasks: response.tasks.map(task => ({
           id: task.taskId,
           title: task.task_Name,
-          isCompleted: task.status === 'Completed',
+          isCompleted: task.status?.trim().toLowerCase() === 'completed',
           dueDate: task.dueDate,
           priority: task.priority ?? undefined,
           assignedTo: task.assignedTo
@@ -147,14 +214,15 @@ export class ApiService {
     pageSize: number = 5,
     status?: string,
     sortBy?: string,
-    sortOrder?: string
+    sortOrder?: string,
+    search?: string
   ): Observable<PaginatedTasksResponse> {
 
     let params = new HttpParams()
       .set('pageNumber', pageNumber)
       .set('pageSize', pageSize);
 
-    if (status && status !== 'All') {
+    if (status && status.toLowerCase() !== 'all') {
       params = params.set('status', status);
     }
 
@@ -166,13 +234,11 @@ export class ApiService {
       params = params.set('sortOrder', sortOrder);
     }
 
-    return this.http.get<{
-      tasks: DatabaseTaskResponse[];
-      totalRecords: number;
-      pageNumber: number;
-      pageSize: number;
-      totalPages: number;
-    }>(
+    if (search?.trim()) {
+      params = params.set('search', search.trim());
+    }
+
+    return this.http.get<PaginatedDatabaseTasksResponse>(
       `${this.apiUrl}/database-tasks`,
       { params }
     ).pipe(
@@ -181,7 +247,7 @@ export class ApiService {
         tasks: response.tasks.map(task => ({
           id: task.taskId,
           title: task.task_Name,
-          isCompleted: task.status === 'Completed',
+          isCompleted: task.status?.trim().toLowerCase() === 'completed',
           dueDate: task.dueDate,
           priority: task.priority ?? undefined,
           assignedTo: task.assignedTo ?? null
@@ -196,7 +262,7 @@ export class ApiService {
 
   updateTask(id: number, task: ApiTask): Observable<string> {
     return this.http.put(
-      `${this.apiUrl}/${id}`,
+      `${this.apiUrl}/database-tasks/${id}`,
       task,
       { responseType: 'text' }
     );
@@ -242,16 +308,16 @@ export class ApiService {
   }
 
   getDeletedEmployees(): Observable<Employee[]> {
-  return this.http.get<Employee[]>(`${this.employeeUrl}/deleted`);
-}
+    return this.http.get<Employee[]>(`${this.employeeUrl}/deleted`);
+  }
 
-restoreEmployee(id: number): Observable<string> {
-  return this.http.put(
-    `${this.employeeUrl}/${id}/restore`,
-    {},
-    { responseType: 'text' }
-  );
-}
+  restoreEmployee(id: number): Observable<string> {
+    return this.http.put(
+      `${this.employeeUrl}/${id}/restore`,
+      {},
+      { responseType: 'text' }
+    );
+  }
 
   addEmployee(employee: CreateEmployee): Observable<any> {
     return this.http.post<any>(this.employeeUrl, employee);
@@ -276,6 +342,34 @@ restoreEmployee(id: number): Observable<string> {
     return this.http.get<Project[]>(this.projectUrl);
   }
 
+  getDeletedProjects(
+    pageNumber: number = 1,
+    pageSize: number = 5,
+    search?: string
+  ): Observable<PaginatedProjectsResponse> {
+
+    let params = new HttpParams()
+      .set('pageNumber', pageNumber)
+      .set('pageSize', pageSize);
+
+    if (search?.trim()) {
+      params = params.set('search', search.trim());
+    }
+
+    return this.http.get<PaginatedProjectsResponse>(
+      `${this.projectUrl}/deleted`,
+      { params }
+    );
+  }
+
+  restoreProject(id: number): Observable<string> {
+    return this.http.put(
+      `${this.projectUrl}/${id}/restore`,
+      {},
+      { responseType: 'text' }
+    );
+  }
+
   addProject(project: CreateProject): Observable<string> {
     return this.http.post(
       this.projectUrl,
@@ -295,6 +389,34 @@ restoreEmployee(id: number): Observable<string> {
   deleteProject(id: number): Observable<string> {
     return this.http.delete(
       `${this.projectUrl}/${id}`,
+      { responseType: 'text' }
+    );
+  }
+
+  getDeletedTasks(
+    pageNumber: number = 1,
+    pageSize: number = 5,
+    search?: string
+  ): Observable<PaginatedDatabaseTasksResponse> {
+
+    let params = new HttpParams()
+      .set('pageNumber', pageNumber)
+      .set('pageSize', pageSize);
+
+    if (search?.trim()) {
+      params = params.set('search', search.trim());
+    }
+
+    return this.http.get<PaginatedDatabaseTasksResponse>(
+      `${this.apiUrl}/deleted`,
+      { params }
+    );
+  }
+
+  restoreTask(id: number): Observable<string> {
+    return this.http.put(
+      `${this.apiUrl}/${id}/restore`,
+      {},
       { responseType: 'text' }
     );
   }

@@ -1,0 +1,131 @@
+
+<div class="archive-page">
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">ARCHIVE MANAGEMENT</span>
+      <h1>Deleted Employees</h1>
+      <p>View and restore previously deleted team members.</p>
+    </div>
+
+    <div class="header-count">
+      <span class="count-number">{{ deletedEmployees().length }}</span>
+      <span class="count-label">Archived Employees</span>
+    </div>
+  </div>
+
+  <div class="success-message" *ngIf="successMessage()">
+    ✓ {{ successMessage() }}
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage()">
+    ! {{ errorMessage() }}
+  </div>
+
+  <section class="archive-card">
+
+    <div class="list-header">
+      <div>
+        <h2>Archived Employees</h2>
+        <p>Employees that have been moved to the archive.</p>
+      </div>
+
+      <span class="total-badge">
+        {{ filteredEmployees().length }} Employees
+      </span>
+    </div>
+
+    <div class="search-wrapper">
+      <span class="search-icon">⌕</span>
+
+      <input
+        type="text"
+        placeholder="Search by ID, name or designation..."
+        [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event)"
+        class="search-input">
+    </div>
+
+    <div *ngIf="isLoading()" class="loading-state">
+      <div class="loader"></div>
+      <span>Loading deleted employees...</span>
+    </div>
+
+    <div
+      class="table-container"
+      *ngIf="!isLoading() && filteredEmployees().length > 0">
+
+      <table>
+        <thead>
+          <tr>
+            <th>EMPLOYEE ID</th>
+            <th>EMPLOYEE</th>
+            <th>AGE</th>
+            <th>DESIGNATION</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let employee of filteredEmployees()">
+
+            <td>
+              <span class="record-id">#{{ employee.emp_Id }}</span>
+            </td>
+
+            <td>
+              <div class="employee-info">
+                <div class="employee-avatar">
+                  {{ employee.emp_Name.charAt(0).toUpperCase() }}
+                </div>
+
+                <span class="record-name">
+                  {{ employee.emp_Name }}
+                </span>
+              </div>
+            </td>
+
+            <td>{{ employee.age ?? '-' }}</td>
+
+            <td>
+              <span class="designation-badge">
+                {{ employee.designation || 'Not specified' }}
+              </span>
+            </td>
+
+            <td>
+              <button
+                type="button"
+                class="restore-button"
+                (click)="restoreEmployee(employee.emp_Id)">
+                ↶ Restore
+              </button>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+    <div
+      *ngIf="!isLoading() && filteredEmployees().length === 0"
+      class="empty-state">
+
+      <div class="empty-icon">📁</div>
+
+      <h3>
+        {{ searchText() ? 'No Matching Employees' : 'No Deleted Employees' }}
+      </h3>
+
+      <p>
+        {{ searchText()
+          ? 'Try searching with a different keyword.'
+          : 'There are no deleted employees at the moment.' }}
+      </p>
+
+    </div>
+
+  </section>
+
+</div>

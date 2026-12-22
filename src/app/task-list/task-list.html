@@ -17,27 +17,27 @@
   </div>
 
   <div class="error-message" *ngIf="errorMessage()">
-  {{ errorMessage() }}
-  <button type="button" (click)="loadApiTasks()">
-    Try Again
-  </button>
-</div>
+    <span>{{ errorMessage() }}</span>
+    <button type="button" (click)="loadApiTasks()">
+      Try Again
+    </button>
+  </div>
 
   <div class="task-summary">
 
     <div class="summary-card">
       <span>Total Tasks</span>
-      <h2>{{ totalRecords() }}</h2>
+      <h2>{{ totalCount() }}</h2>
     </div>
 
     <div class="summary-card">
-      <span>Pending (Current Page)</span>
-      <h2>{{ apiTasks().filter(task => !task.isCompleted).length }}</h2>
+      <span>Pending Tasks</span>
+      <h2>{{ pendingCount() }}</h2>
     </div>
 
     <div class="summary-card">
-      <span>Completed (Current Page)</span>
-      <h2>{{ apiTasks().filter(task => task.isCompleted).length }}</h2>
+      <span>Completed Tasks</span>
+      <h2>{{ completedCount() }}</h2>
     </div>
 
   </div>
@@ -52,9 +52,9 @@
 
       <button
         class="refresh-button"
-        (click)="loadApiTasks()"
+        (click)="loadApiTasks(); loadSummaryCounts()"
         [disabled]="isLoading()">
-        Refresh
+        ↻ Refresh
       </button>
     </div>
 
@@ -64,9 +64,9 @@
         <span class="search-icon">⌕</span>
         <input
           type="text"
-          placeholder="Search tasks by title..."
+          placeholder="Search tasks by title or ID..."
           [value]="searchText()"
-          (input)="searchText.set($any($event.target).value)"
+          (input)="onSearchChange($any($event.target).value)"
         >
       </div>
 
@@ -80,6 +80,7 @@
           <option value="all">All Tasks</option>
           <option value="pending">Pending</option>
           <option value="completed">Completed</option>
+          <option value="overdue">Overdue</option>
 
         </select>
       </div>
@@ -91,8 +92,6 @@
         Loading tasks, please wait...
       </div>
     }
-
-    
 
     @if (!isLoading() && !errorMessage()) {
 
@@ -254,7 +253,6 @@
 
         <p>
           Are you sure you want to delete this task?
-          This action cannot be undone.
         </p>
 
         <div class="dialog-actions">

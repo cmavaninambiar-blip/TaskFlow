@@ -61,19 +61,39 @@
               formControlName="dueDate"
             >
           </div>
-          <div class="form-group">
-  <label for="priority">Priority</label>
-  <select id="priority" formControlName="priority">
-    <option value="Low">Low</option>
-    <option value="Medium">Medium</option>
-    <option value="High">High</option>
-  </select>
 
-  @if (taskForm.get('priority')?.touched &&
-       taskForm.get('priority')?.hasError('required')) {
-    <small class="field-error">Priority is required.</small>
-  }
-</div>
+          <div class="form-group">
+            <label for="priority">Priority</label>
+            <select id="priority" formControlName="priority">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+
+            @if (taskForm.get('priority')?.touched &&
+                 taskForm.get('priority')?.hasError('required')) {
+              <small class="field-error">Priority is required.</small>
+            }
+          </div>
+
+          @if (isAdmin) {
+            <div class="form-group">
+              <label for="assignedToUserId">Assign To</label>
+              <select
+                id="assignedToUserId"
+                formControlName="assignedToUserId"
+              >
+                <option [ngValue]="null">Unassigned</option>
+
+                @for (user of users(); track user.userId) {
+                  <option [ngValue]="user.userId">
+                    {{ user.fullName }} ({{ user.email }})
+                  </option>
+                }
+              </select>
+            </div>
+          }
+
           <div class="form-actions">
             <button
               type="submit"

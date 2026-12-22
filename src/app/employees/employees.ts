@@ -16,7 +16,6 @@ export class Employees implements OnInit {
   private apiService = inject(ApiService);
 
   employees = signal<Employee[]>([]);
-  deletedEmployees = signal<Employee[]>([]);
 
   isLoading = signal(false);
   errorMessage = signal('');
@@ -26,6 +25,46 @@ export class Employees implements OnInit {
   selectedEmployeeId: number | null = null;
 
   employeeToDelete = signal<Employee | null>(null);
+
+  currentPage = signal(1);
+  pageSize = signal(5);
+
+  totalPages(): number {
+    return Math.max(
+      1,
+      Math.ceil(this.employees().length / this.pageSize())
+    );
+  }
+
+  totalRecords(): number {
+    return this.employees().length;
+  }
+
+  paginatedEmployees(): Employee[] {
+    const startIndex = (this.currentPage() - 1) * this.pageSize();
+
+    return this.employees().slice(
+      startIndex,
+      startIndex + this.pageSize()
+    );
+  }
+
+  previousPage(): void {
+    if (this.currentPage() > 1) {
+      this.currentPage.update(page => page - 1);
+    }
+  }
+
+  nextPage(): void {
+    if (this.currentPage() < this.totalPages()) {
+      this.currentPage.update(page => page + 1);
+    }
+  }
+
+  changePageSize(value: number): void {
+    this.pageSize.set(value);
+    this.currentPage.set(1);
+  }
 
   employeeForm = this.fb.group({
     emp_Name: ['', [
@@ -45,7 +84,6 @@ export class Employees implements OnInit {
 
   ngOnInit(): void {
     this.loadEmployees();
-    this.loadDeletedEmployees();
   }
 
   loadEmployees(): void {
@@ -55,24 +93,17 @@ export class Employees implements OnInit {
     this.apiService.getEmployees().subscribe({
       next: data => {
         this.employees.set(data);
+
+        if (this.currentPage() > this.totalPages()) {
+          this.currentPage.set(this.totalPages());
+        }
+
         this.isLoading.set(false);
       },
       error: error => {
         console.error(error);
         this.errorMessage.set('Unable to load employees.');
         this.isLoading.set(false);
-      }
-    });
-  }
-
-  loadDeletedEmployees(): void {
-    this.apiService.getDeletedEmployees().subscribe({
-      next: data => {
-        this.deletedEmployees.set(data);
-      },
-      error: error => {
-        console.error(error);
-        this.errorMessage.set('Unable to load deleted employees.');
       }
     });
   }
@@ -93,7 +124,12 @@ export class Employees implements OnInit {
       next: () => {
         this.successMessage.set('Employee added successfully!');
         this.employeeForm.reset();
+        this.currentPage.set(1);
         this.loadEmployees();
+
+        setTimeout(() => {
+          this.successMessage.set('');
+        }, 3000);
       },
       error: error => {
         console.error(error);
@@ -130,6 +166,10 @@ export class Employees implements OnInit {
         this.successMessage.set('Employee updated successfully!');
         this.cancelEdit();
         this.loadEmployees();
+
+        setTimeout(() => {
+          this.successMessage.set('');
+        }, 3000);
       },
       error: error => {
         console.error(error);
@@ -157,13 +197,16 @@ export class Employees implements OnInit {
 
     this.apiService.deleteEmployee(employee.emp_Id).subscribe({
       next: () => {
-        this.successMessage.set('Employee moved to deleted employees successfully!');
+        this.successMessage.set(
+          'Employee moved to deleted employees successfully!'
+        );
+
         setTimeout(() => {
-  this.successMessage.set('');
-}, 3000);
+          this.successMessage.set('');
+        }, 3000);
+
         this.employeeToDelete.set(null);
         this.loadEmployees();
-        this.loadDeletedEmployees();
       },
       error: error => {
         console.error(error);
@@ -175,26 +218,6 @@ export class Employees implements OnInit {
             ? 'This employee has assigned tasks. Reassign or remove those tasks first.'
             : 'Unable to delete employee.'
         );
-      }
-    });
-  }
-
-  restoreEmployee(id: number): void {
-    this.errorMessage.set('');
-    this.successMessage.set('');
-
-    this.apiService.restoreEmployee(id).subscribe({
-      next: () => {
-        this.successMessage.set('Employee restored successfully!');
-        setTimeout(() => {
-  this.successMessage.set('');
-}, 3000);
-        this.loadEmployees();
-        this.loadDeletedEmployees();
-      },
-      error: error => {
-        console.error(error);
-        this.errorMessage.set('Unable to restore employee.');
       }
     });
   }

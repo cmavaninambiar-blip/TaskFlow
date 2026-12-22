@@ -6,36 +6,36 @@
 
     <aside class="sidebar">
 
-      <div class="logo">
-        <div class="logo-icon">✓</div>
-        <span>TaskFlow</span>
-      </div>
+    <div class="logo">
+  <div class="logo-icon">T</div>
+  <span>TaskFlow</span>
+</div>
 
       <div class="nav-label">WORKSPACE</div>
 
-      <nav>
+      <nav aria-label="Main navigation">
 
         @if (authService.isAdmin()) {
-          <a routerLink="/dashboard" routerLinkActive="active">
+          <a routerLink="/dashboard" routerLinkActive="active" title="Dashboard">
             <span class="nav-icon">▦</span>
-            Dashboard
+            <span class="nav-text">Dashboard</span>
           </a>
         }
 
-        <a routerLink="/tasks" routerLinkActive="active">
+        <a routerLink="/tasks" routerLinkActive="active" title="Tasks">
           <span class="nav-icon">☑</span>
-          Tasks
+          <span class="nav-text">Tasks</span>
         </a>
 
         @if (authService.isAdmin()) {
-          <a routerLink="/employees" routerLinkActive="active">
+          <a routerLink="/employees" routerLinkActive="active" title="Employees">
             <span class="nav-icon">♙</span>
-            Employees
+            <span class="nav-text">Employees</span>
           </a>
 
-          <a routerLink="/projects" routerLinkActive="active">
+          <a routerLink="/projects" routerLinkActive="active" title="Projects">
             <span class="nav-icon">▣</span>
-            Projects
+            <span class="nav-text">Projects</span>
           </a>
         }
 
@@ -53,18 +53,170 @@
       <header class="topbar">
 
         <div class="topbar-title">
-          <h3>Task Management System</h3>
+          <h3>TaskFlow Workspace</h3>
           <p>Manage your work efficiently</p>
         </div>
 
         @if (authService.isLoggedIn()) {
-          <button class="logout-button" (click)="logout()">
-            <span>↪</span>
-            Logout
-          </button>
+
+          <div class="topbar-actions">
+
+            <details class="action-dropdown">
+
+              <summary class="topbar-action-button">
+                <span>↓</span>
+                Export
+                <span>⌄</span>
+              </summary>
+
+              <div class="dropdown-menu">
+
+                <details class="nested-dropdown">
+                  <summary>
+                    Tasks
+                    <span>›</span>
+                  </summary>
+
+                  <div class="nested-menu">
+                    <a (click)="exportTasks('csv')">CSV</a>
+                    <a (click)="exportTasks('excel')">Excel (.xlsx)</a>
+                    <a (click)="exportTasks('pdf')">PDF</a>
+                  </div>
+                </details>
+
+                @if (authService.isAdmin()) {
+
+                  <details class="nested-dropdown">
+                    <summary>
+                      Projects
+                      <span>›</span>
+                    </summary>
+
+                    <div class="nested-menu">
+                      <a (click)="exportProjects('csv')">CSV</a>
+                      <a (click)="exportProjects('excel')">Excel (.xlsx)</a>
+                      <a (click)="exportProjects('pdf')">PDF</a>
+                    </div>
+                  </details>
+
+                  <details class="nested-dropdown">
+                    <summary>
+                      Employees
+                      <span>›</span>
+                    </summary>
+
+                    <div class="nested-menu">
+                      <a (click)="exportEmployees('csv')">CSV</a>
+                      <a (click)="exportEmployees('excel')">Excel (.xlsx)</a>
+                      <a (click)="exportEmployees('pdf')">PDF</a>
+                    </div>
+                  </details>
+
+                }
+
+              </div>
+
+            </details>
+
+            @if (authService.isAdmin()) {
+
+              <details class="action-dropdown">
+
+                <summary class="topbar-action-button">
+                  <span>↑</span>
+                  Import
+                  <span>⌄</span>
+                </summary>
+
+                <div class="dropdown-menu">
+                  <a (click)="startImport('tasks')">Tasks</a>
+                  <a (click)="startImport('projects')">Projects</a>
+                  <a (click)="startImport('employees')">Employees</a>
+                </div>
+
+              </details>
+
+              <details class="action-dropdown">
+
+                <summary class="topbar-action-button">
+                  <span>▤</span>
+                  Archives
+                  <span>⌄</span>
+                </summary>
+
+                <div class="dropdown-menu">
+                  <a routerLink="/deleted-tasks">Deleted Tasks</a>
+                  <a routerLink="/deleted-projects">Deleted Projects</a>
+                  <a routerLink="/deleted-employees">Deleted Employees</a>
+                </div>
+
+              </details>
+
+              <input
+                #importFileInput
+                type="file"
+                accept=".csv,.xlsx"
+                hidden
+                (change)="onImportFileSelected($event)"
+              />
+
+            }
+
+          </div>
+
+          <details class="profile-menu">
+
+            
+<summary class="profile-trigger">
+  <span class="profile-avatar">
+    {{ authService.fullName()?.charAt(0)?.toUpperCase() || 'U' }}
+  </span>
+
+  <span class="profile-label">
+    {{ authService.fullName() || 'Account' }}
+  </span>
+
+  <span class="profile-chevron">⌄</span>
+</summary>
+
+
+            <div class="profile-dropdown">
+              <button
+                type="button"
+                class="logout-button"
+                (click)="logout()">
+                <span>↪</span>
+                Logout
+              </button>
+            </div>
+
+          </details>
+
         }
 
       </header>
+
+      @if (importMessage) {
+        <div class="import-feedback">
+          <p>{{ importMessage }}</p>
+
+          @if (importResult) {
+            <div class="import-counts">
+              <span>Imported: {{ importResult.imported }}</span>
+              <span>Skipped: {{ importResult.skipped }}</span>
+              <span>Failed: {{ importResult.failed }}</span>
+            </div>
+          }
+
+          @if (importErrors.length > 0) {
+            <ul class="import-errors">
+              @for (error of importErrors; track $index) {
+                <li>{{ error }}</li>
+              }
+            </ul>
+          }
+        </div>
+      }
 
       <section class="page-content">
         <router-outlet></router-outlet>

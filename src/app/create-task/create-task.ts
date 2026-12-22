@@ -100,6 +100,7 @@ export class CreateTask implements OnInit {
       next: (response) => {
         console.log('Task Created:', response);
         this.successMessage = 'Task created successfully!';
+
         this.isSubmitting = false;
         this.cdr.detectChanges();
 
@@ -109,7 +110,16 @@ export class CreateTask implements OnInit {
       },
       error: (error) => {
         console.error('POST API Error:', error);
-        this.errorMessage = 'Unable to create task. Please try again.';
+
+        if (error.status === 409) {
+          this.errorMessage = 'Task name already exists. Please choose a different name.';
+        } else {
+          this.errorMessage =
+            error.error?.message ||
+            error.error ||
+            'Unable to create task. Please try again.';
+        }
+
         this.isSubmitting = false;
         this.cdr.detectChanges();
       }

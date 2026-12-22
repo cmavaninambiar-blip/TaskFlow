@@ -27,7 +27,6 @@ function passwordMatchValidator(
   styleUrl: './signup.css'
 })
 export class Signup {
-
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -38,18 +37,24 @@ export class Signup {
   successMessage = '';
 
   signupForm = this.fb.group({
-    fullName: ['', [Validators.required, Validators.maxLength(100)]],
+    fullName: ['', [
+      Validators.required,
+      Validators.maxLength(100)
+    ]],
     email: ['', [
-  Validators.required,
-  Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
-]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+      Validators.required,
+      Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
+    ]],
+    password: ['', [
+      Validators.required,
+      Validators.minLength(8)
+    ]],
     confirmPassword: ['', Validators.required]
   }, {
     validators: passwordMatchValidator
   });
 
-  onSubmit() {
+  onSubmit(): void {
     this.errorMessage = '';
     this.successMessage = '';
 
@@ -69,9 +74,8 @@ export class Signup {
     ).subscribe({
       next: (response) => {
         this.isLoading = false;
-        this.successMessage = response|| 'Registration successful!';
+        this.successMessage = response || 'Registration successful!';
         this.router.navigate(['/login']);
-       
       },
       error: (error) => {
         this.isLoading = false;

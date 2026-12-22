@@ -8,7 +8,8 @@ import {
 } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ApiService, ApiTask } from '../api';
+import { ApiService, ApiTask, AppUser } from '../api';
+import { AuthService } from '../auth';
 
 @Component({
   selector: 'app-edit-task',
@@ -18,10 +19,14 @@ import { ApiService, ApiTask } from '../api';
 })
 export class EditTask implements OnInit {
   private apiService = inject(ApiService);
+  private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
+  isAdmin = this.authService.isAdmin();
+
   taskId = 0;
+  users = signal<AppUser[]>([]);
   isLoading = signal(true);
   isSaving = signal(false);
   errorMessage = signal('');
@@ -36,7 +41,11 @@ export class EditTask implements OnInit {
       nonNullable: true
     }),
     dueDate: new FormControl(''),
-priority: new FormControl<'Low' | 'Medium' | 'High'>('Medium', Validators.required)
+    priority: new FormControl<'Low' | 'Medium' | 'High'>(
+      'Medium',
+      Validators.required
+    ),
+    assignedToUserId: new FormControl<number | null>(null)
   });
 
   ngOnInit(): void {
@@ -48,7 +57,23 @@ priority: new FormControl<'Low' | 'Medium' | 'High'>('Medium', Validators.requir
       return;
     }
 
+    if (this.isAdmin) {
+      this.loadUsers();
+    }
+
     this.loadTask();
+  }
+
+  loadUsers(): void {
+    this.apiService.getUsers().subscribe({
+      next: users => {
+        this.users.set(users);
+      },
+      error: error => {
+        console.error(error);
+        this.errorMessage.set('Unable to load users.');
+      }
+    });
   }
 
   loadTask(): void {
@@ -64,7 +89,8 @@ priority: new FormControl<'Low' | 'Medium' | 'High'>('Medium', Validators.requir
           title: task.title,
           isCompleted: task.isCompleted,
           dueDate: task.dueDate?.split('T')[0] ?? '',
-          priority: task.priority ?? 'Medium'
+          priority: task.priority ?? 'Medium',
+          assignedToUserId: task.assignedToUserId ?? null
         });
 
         this.isLoading.set(false);
@@ -88,7 +114,10 @@ priority: new FormControl<'Low' | 'Medium' | 'High'>('Medium', Validators.requir
       title: this.taskForm.value.title!.trim(),
       isCompleted: this.taskForm.value.isCompleted!,
       dueDate: this.taskForm.value.dueDate || null,
-      priority: this.taskForm.value.priority ?? 'Medium'
+      priority: this.taskForm.value.priority ?? 'Medium',
+      assignedToUserId: this.isAdmin
+        ? this.taskForm.value.assignedToUserId ?? null
+        : null
     };
 
     this.isSaving.set(true);
@@ -104,7 +133,11 @@ priority: new FormControl<'Low' | 'Medium' | 'High'>('Medium', Validators.requir
       error: error => {
         console.error(error);
         this.isSaving.set(false);
-        this.errorMessage.set('Unable to update task.');
+        this.errorMessage.set(
+          error.status === 403
+            ? 'You are not allowed to update this task.'
+            : 'Unable to update task.'
+        );
       }
     });
   }

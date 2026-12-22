@@ -1,0 +1,153 @@
+
+<div class="archive-page">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">ARCHIVE MANAGEMENT</span>
+      <h1>Deleted Tasks</h1>
+      <p>View and restore previously deleted tasks.</p>
+    </div>
+    <div class="header-count">
+      <span class="count-number">{{ totalRecords() }}</span>
+      <span class="count-label">Archived Tasks</span>
+    </div>
+  </div>
+
+  <div class="success-message" *ngIf="successMessage()">
+    ✓ {{ successMessage() }}
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage()">
+    ! {{ errorMessage() }}
+  </div>
+
+  <section class="archive-card">
+    <div class="list-header">
+      <div>
+        <h2>Archived Tasks</h2>
+        <p>Tasks that have been moved to the archive.</p>
+      </div>
+      <span class="total-badge">{{ totalRecords() }} Tasks</span>
+    </div>
+
+    <div class="search-wrapper">
+      <span class="search-icon">⌕</span>
+      <input
+        type="text"
+        placeholder="Search by task ID or name..."
+        [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event); searchTasks()"
+        class="search-input">
+    </div>
+
+    <div *ngIf="isLoading()" class="loading-state">
+      <div class="loader"></div>
+      <span>Loading deleted tasks...</span>
+    </div>
+
+    <div class="table-container"
+      *ngIf="!isLoading() && deletedTasks().length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>TASK ID</th>
+            <th>TASK NAME</th>
+            <th>DUE DATE</th>
+            <th>STATUS</th>
+            <th>PRIORITY</th>
+            <th>ASSIGNED TO</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let task of deletedTasks()">
+            <td>
+              <span class="record-id">#{{ task.taskId }}</span>
+            </td>
+
+            <td>
+              <span class="record-name">{{ task.task_Name }}</span>
+            </td>
+
+            <td>
+              {{ task.dueDate ? (task.dueDate | date:'mediumDate') : '-' }}
+            </td>
+
+            <td>
+              <span class="status-badge"
+                [ngClass]="{
+                  'completed': task.status === 'Completed',
+                  'pending': task.status !== 'Completed'
+                }">
+                {{ task.status || 'Pending' }}
+              </span>
+            </td>
+
+            <td>
+              <span class="priority-badge"
+                [ngClass]="(task.priority || 'Medium').toLowerCase()">
+                {{ task.priority || 'Medium' }}
+              </span>
+            </td>
+
+            <td>{{ task.assignedTo || 'Unassigned' }}</td>
+
+            <td>
+              <button
+                type="button"
+                class="restore-button"
+                (click)="restoreTask(task.taskId)">
+                ↶ Restore
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!isLoading() && deletedTasks().length === 0"
+      class="empty-state">
+      <div class="empty-icon">📁</div>
+      <h3>{{ searchText() ? 'No Matching Tasks' : 'No Deleted Tasks' }}</h3>
+      <p>
+        {{ searchText()
+          ? 'Try searching with a different keyword.'
+          : 'There are no deleted tasks at the moment.' }}
+      </p>
+    </div>
+
+    <div class="pagination" *ngIf="!isLoading() && totalPages() > 0">
+      <div class="pagination-info">
+        Page {{ currentPage() }} of {{ totalPages() }}
+        · Total {{ totalRecords() }} deleted tasks
+      </div>
+
+      <div class="pagination-buttons">
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="currentPage() === 1"
+          (click)="goToPage(currentPage() - 1)">
+          Previous
+        </button>
+
+        <button
+          type="button"
+          *ngFor="let page of pages()"
+          class="page-button"
+          [class.active]="currentPage() === page"
+          (click)="goToPage(page)">
+          {{ page }}
+        </button>
+
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="currentPage() === totalPages()"
+          (click)="goToPage(currentPage() + 1)">
+          Next
+        </button>
+      </div>
+    </div>
+  </section>
+</div>

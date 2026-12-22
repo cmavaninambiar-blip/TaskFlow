@@ -26,7 +26,12 @@ export class AuthService {
   private apiUrl = 'https://localhost:7255/api/Auth';
 
   isLoggedIn = signal(!!localStorage.getItem('token'));
+
   role = signal<string | null>(localStorage.getItem('role'));
+
+  fullName = signal<string | null>(
+    localStorage.getItem('fullName')
+  );
 
   login(email: string, password: string): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(
@@ -34,39 +39,44 @@ export class AuthService {
       { email, password }
     ).pipe(
       tap(response => {
-  localStorage.setItem('token', response.token);
-  localStorage.setItem('role', response.role);
-  this.isLoggedIn.set(true);
-  this.role.set(response.role);
-})
+        localStorage.setItem('token', response.token);
+        localStorage.setItem('role', response.role);
+        localStorage.setItem('fullName', response.fullName);
+
+        this.isLoggedIn.set(true);
+        this.role.set(response.role);
+        this.fullName.set(response.fullName);
+      })
     );
   }
 
-  
+  register(
+    fullName: string,
+    email: string,
+    password: string
+  ): Observable<string> {
+    return this.http.post(
+      `${this.apiUrl}/register`,
+      {
+        fullName,
+        email,
+        password
+      },
+      { responseType: 'text' }
+    );
+  }
 
-register(
-  fullName: string,
-  email: string,
-  password: string
-): Observable<string> {
-  return this.http.post(
-    `${this.apiUrl}/register`,
-    {
-      fullName,
-      email,
-      password
-    },
-    { responseType: 'text' }
-  );
-}
+  isAdmin(): boolean {
+    return this.role() === 'Admin';
+  }
 
-isAdmin(): boolean {
-  return this.role() === 'Admin';
-}
-  logout() {
-  localStorage.removeItem('token');
-  localStorage.removeItem('role');
-  this.isLoggedIn.set(false);
-  this.role.set(null);
-}
+  logout(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    localStorage.removeItem('fullName');
+
+    this.isLoggedIn.set(false);
+    this.role.set(null);
+    this.fullName.set(null);
+  }
 }

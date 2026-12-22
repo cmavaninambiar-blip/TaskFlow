@@ -18,7 +18,7 @@ export class Welcome implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.redirectTimer = setTimeout(() => {
       this.router.navigate(['/login']);
-    }, 2000);
+    }, 3000);
   }
 
   ngOnDestroy(): void {

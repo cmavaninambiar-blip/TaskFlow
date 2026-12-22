@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 
 import { adminGuard } from './guards/admin-guard';
 import { authGuard } from './auth-guard';
-
+import { DeletedProjects } from './deleted-projects/deleted-projects';
 import { Welcome } from './pages/welcome/welcome';
 import { TaskList } from './task-list/task-list';
 import { TaskDetail } from './task-detail/task-detail';
@@ -14,6 +14,8 @@ import { Signup } from './signup/signup';
 import { Dashboard } from './dashboard/dashboard';
 import { Employees } from './employees/employees';
 import { Projects } from './projects/projects';
+import { DeletedEmployees } from './deleted-employees/deleted-employees';
+import { DeletedTasks } from './deleted-tasks/deleted-tasks';
 
 export const routes: Routes = [
   { path: '', component: Welcome },
@@ -43,8 +45,25 @@ export const routes: Routes = [
   },
 
   {
+    path: 'deleted-employees',
+    component: DeletedEmployees,
+    canActivate: [authGuard, adminGuard]
+  },
+
+  {
+    path: 'deleted-tasks',
+    component: DeletedTasks,
+    canActivate: [authGuard, adminGuard]
+  },
+
+  {
     path: 'projects',
     component: Projects,
     canActivate: [authGuard, adminGuard]
-  }
+  },
+  {
+  path: 'deleted-projects',
+  component: DeletedProjects,
+  canActivate: [authGuard, adminGuard]
+}
 ];

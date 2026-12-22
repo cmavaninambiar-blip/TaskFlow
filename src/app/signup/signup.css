@@ -1,25 +1,26 @@
 
 .signup-page {
   min-height: 100vh;
-  padding: 25px;
+  padding: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  background: #edf3fc;
-  font-family: Arial, sans-serif;
+  background: #f1f5fb;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .signup-container {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1120px;
   min-height: 700px;
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  background: white;
+  grid-template-columns: 0.95fr 1.05fr;
+  background: #ffffff;
   border-radius: 22px;
   overflow: hidden;
-  box-shadow: 0 20px 60px rgba(31, 74, 130, 0.12);
+  border: 1px solid #e8edf5;
+  box-shadow: 0 20px 60px rgba(31, 55, 90, 0.09);
 }
 
 .signup-branding {
@@ -29,8 +30,8 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 48px;
-  color: white;
-  background: linear-gradient(145deg, #2468c5, #174b91 75%, #123d7c);
+  color: #ffffff;
+  background: linear-gradient(145deg, #2563eb, #194b9b 75%, #123b7c);
 }
 
 .brand {
@@ -38,85 +39,117 @@
   align-items: center;
   gap: 12px;
   font-size: 23px;
-  font-weight: 700;
+  font-weight: 750;
   position: relative;
   z-index: 2;
+  letter-spacing: -0.5px;
 }
 
 .brand-icon {
-  width: 39px;
-  height: 39px;
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  background: white;
-  color: #2468c5;
-  font-size: 24px;
-  font-weight: bold;
+  background: #ffffff;
+  color: #2563eb;
+  font-size: 25px;
+  font-weight: 800;
+  flex-shrink: 0;
 }
 
 .branding-content {
   position: relative;
   z-index: 2;
-  max-width: 390px;
+  max-width: 400px;
 }
 
 .branding-label,
 .welcome-label {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 750;
   letter-spacing: 2px;
 }
 
 .branding-label {
-  color: #c9ddff;
+  color: #bfdbfe;
 }
 
 .branding-content h1 {
   font-size: clamp(35px, 4vw, 48px);
   line-height: 1.2;
-  letter-spacing: -1.5px;
+  letter-spacing: -1.8px;
   margin: 22px 0;
+  font-weight: 750;
 }
 
 .branding-content h1 span {
-  color: #a9d0ff;
+  color: #bfdbfe;
 }
 
 .branding-content p {
-  max-width: 340px;
-  color: #d7e7ff;
-  font-size: 15px;
-  line-height: 1.8;
+  max-width: 350px;
+  color: #dbeafe;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 28px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #e0edff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.feature-check {
+  width: 21px;
+  height: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  font-size: 12px;
 }
 
 .branding-footer {
   position: relative;
   z-index: 2;
-  color: #c9ddff;
-  font-size: 12px;
-  letter-spacing: 1.5px;
+  color: #bfdbfe;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 1.8px;
 }
 
 .brand-circle {
   position: absolute;
-  border: 1px solid rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 50%;
+  pointer-events: none;
 }
 
 .circle-one {
-  width: 350px;
-  height: 350px;
-  right: -180px;
+  width: 370px;
+  height: 370px;
+  right: -190px;
   top: 100px;
 }
 
 .circle-two {
-  width: 230px;
-  height: 230px;
-  right: -90px;
-  bottom: -120px;
+  width: 250px;
+  height: 250px;
+  right: -100px;
+  bottom: -130px;
 }
 
 .signup-form-section {
@@ -140,20 +173,21 @@
 }
 
 .welcome-label {
-  color: #3478d4;
+  color: #2563eb;
 }
 
 .form-heading h2 {
-  color: #193b67;
+  color: #172033;
   font-size: 27px;
+  font-weight: 750;
   margin: 12px 0 9px;
-  letter-spacing: -0.6px;
+  letter-spacing: -0.8px;
 }
 
 .form-heading p {
-  color: #8292a8;
+  color: #8490a3;
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .form-group {
@@ -163,37 +197,49 @@
 .form-group label {
   display: block;
   margin-bottom: 8px;
-  color: #334d6e;
+  color: #344256;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
+}
+
+.input-wrapper,
+.password-wrapper {
+  position: relative;
 }
 
 .form-group input {
   width: 100%;
   height: 46px;
-  padding: 0 14px;
-  border: 1px solid #dce5f0;
+  padding: 0 14px 0 43px;
+  border: 1px solid #e1e7f0;
   border-radius: 9px;
   box-sizing: border-box;
   outline: none;
-  background: #fbfdff;
-  color: #193b67;
+  background: #fbfcfe;
+  color: #172033;
   font-size: 13px;
   transition: 0.2s ease;
 }
 
 .form-group input::placeholder {
-  color: #a5b2c2;
+  color: #a3adbd;
 }
 
 .form-group input:focus {
-  border-color: #4285dc;
-  background: white;
-  box-shadow: 0 0 0 3px rgba(66, 133, 220, 0.1);
+  border-color: #3b82f6;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-.password-wrapper {
-  position: relative;
+.input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 16px;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .password-wrapper input {
@@ -207,7 +253,7 @@
   transform: translateY(-50%);
   border: none;
   background: transparent;
-  color: #3478d4;
+  color: #2563eb;
   cursor: pointer;
   font-size: 12px;
   font-weight: 700;
@@ -222,7 +268,7 @@
 
 .signup-button {
   width: 100%;
-  height: 48px;
+  height: 49px;
   margin-top: 7px;
   display: flex;
   justify-content: center;
@@ -230,58 +276,64 @@
   gap: 12px;
   border: none;
   border-radius: 9px;
-  background: linear-gradient(100deg, #347bd5, #205ba9);
-  color: white;
+  background: #2563eb;
+  color: #ffffff;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 18px rgba(37, 99, 180, 0.2);
+  box-shadow: 0 7px 17px rgba(37, 99, 235, 0.18);
   transition: 0.2s ease;
 }
 
-.signup-button:hover {
+.signup-button:hover:not(:disabled) {
+  background: #1d4ed8;
   transform: translateY(-2px);
-  box-shadow: 0 11px 22px rgba(37, 99, 180, 0.25);
+  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.22);
 }
 
 .signup-button:disabled {
-  opacity: 0.6;
+  opacity: 0.65;
   cursor: not-allowed;
   transform: none;
 }
 
-.signup-button span {
+.button-arrow {
   font-size: 20px;
 }
 
 .error-message,
 .success-message {
-  padding: 10px;
-  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 13px;
+  border-radius: 8px;
   font-size: 12px;
   margin-bottom: 12px;
 }
 
 .error-message {
-  color: #dc2626;
+  color: #b91c1c;
   background: #fef2f2;
+  border: 1px solid #fee2e2;
 }
 
 .success-message {
   color: #15803d;
   background: #f0fdf4;
+  border: 1px solid #dcfce7;
 }
 
 .account-text {
   text-align: center;
-  color: #8292a8;
+  color: #8490a3;
   font-size: 12px;
   margin-top: 20px;
 }
 
 .account-text a {
-  color: #2870c6;
-  font-weight: 700;
+  color: #2563eb;
+  font-weight: 750;
   text-decoration: none;
 }
 
@@ -289,33 +341,29 @@
   text-decoration: underline;
 }
 
-.form-footer {
+.security-note {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 25px;
+  justify-content: center;
+  gap: 7px;
+  color: #9aa5b5;
+  font-size: 11px;
+  margin-top: 28px;
 }
 
-.form-footer span {
-  height: 1px;
-  flex: 1;
-  background: #e7edf5;
+.security-note span {
+  color: #2563eb;
+  font-size: 15px;
 }
 
-.form-footer p {
-  color: #a0adbd;
-  font-size: 9px;
-  white-space: nowrap;
-}
-
-@media (max-width: 800px) {
+@media (max-width: 850px) {
   .signup-page {
     padding: 18px;
   }
 
   .signup-container {
     grid-template-columns: 1fr;
-    max-width: 480px;
+    max-width: 490px;
     min-height: auto;
   }
 
@@ -324,22 +372,22 @@
   }
 
   .signup-form-section {
-    padding: 40px 35px;
+    padding: 40px 38px;
   }
 
   .mobile-brand {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 11px;
     margin-bottom: 28px;
-    color: #205ba9;
+    color: #172033;
     font-size: 22px;
-    font-weight: 700;
+    font-weight: 750;
   }
 
   .mobile-brand .brand-icon {
-    background: #e7f0ff;
+    background: #eff6ff;
   }
 }
 
@@ -353,6 +401,10 @@
   }
 
   .form-heading h2 {
-    font-size: 24px;
+    font-size: 23px;
+  }
+
+  .security-note {
+    margin-top: 24px;
   }
 }

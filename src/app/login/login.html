@@ -4,23 +4,50 @@
   <div class="login-container">
 
     <section class="login-branding">
+
       <div class="brand">
-        <div class="brand-icon">✓</div>
+        <div class="brand-icon">T</div>
         <span>TaskFlow</span>
       </div>
 
       <div class="branding-content">
         <span class="branding-label">YOUR WORKSPACE</span>
-        <h1>Welcome<br>back to <span>better work.</span></h1>
-        <p>Bring your tasks, projects and team together. Stay focused and make every day productive.</p>
+
+        <h1>
+          Welcome<br>
+          back to <span>better work.</span>
+        </h1>
+
+        <p>
+          Bring your tasks, projects and team together.
+          Stay focused and make every day productive.
+        </p>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <span class="feature-check">✓</span>
+            Organize your daily tasks
+          </div>
+
+          <div class="feature-item">
+            <span class="feature-check">✓</span>
+            Manage projects efficiently
+          </div>
+
+          <div class="feature-item">
+            <span class="feature-check">✓</span>
+            Keep your team on track
+          </div>
+        </div>
       </div>
 
       <div class="branding-footer">
-        Organize. Focus. Achieve.
+        ORGANIZE. FOCUS. ACHIEVE.
       </div>
 
       <div class="brand-circle circle-one"></div>
       <div class="brand-circle circle-two"></div>
+
     </section>
 
     <section class="login-form-section">
@@ -28,25 +55,36 @@
       <div class="login-card">
 
         <div class="mobile-brand">
-          <div class="brand-icon">✓</div>
+          <div class="brand-icon">T</div>
           <span>TaskFlow</span>
         </div>
 
         <div class="form-heading">
           <span class="welcome-label">WELCOME BACK</span>
+
           <h2>Sign in to your account</h2>
-          <p>Enter your details to continue your workspace.</p>
+
+          <p>
+            Enter your details to continue your workspace.
+          </p>
         </div>
 
         <form [formGroup]="loginForm" (ngSubmit)="login()">
 
           <div class="form-group">
-            <label>Email Address</label>
-            <input
-              type="email"
-              formControlName="email"
-              placeholder="Enter your email"
-            >
+
+            <label for="email">Email Address</label>
+
+            <div class="input-wrapper">
+              <span class="input-icon">✉</span>
+
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="Enter your email"
+                autocomplete="email">
+            </div>
 
             @if (loginForm.get('email')?.touched &&
                  loginForm.get('email')?.hasError('required')) {
@@ -57,17 +95,23 @@
                  loginForm.get('email')?.hasError('pattern')) {
               <small>Enter a valid email address.</small>
             }
+
           </div>
 
           <div class="form-group">
-            <label>Password</label>
+
+            <label for="password">Password</label>
 
             <div class="password-wrapper">
+
+              <span class="input-icon">♙</span>
+
               <input
+                id="password"
                 [type]="showPassword ? 'text' : 'password'"
                 formControlName="password"
                 placeholder="Enter your password"
-              >
+                autocomplete="current-password">
 
               <button
                 type="button"
@@ -75,6 +119,7 @@
                 (click)="togglePassword()">
                 {{ showPassword ? 'Hide' : 'Show' }}
               </button>
+
             </div>
 
             @if (loginForm.get('password')?.touched &&
@@ -86,18 +131,29 @@
                  loginForm.get('password')?.hasError('minlength')) {
               <small>Password must contain at least 8 characters.</small>
             }
+
           </div>
 
-          @if (errorMessage) {
-            <p class="error-message">{{ errorMessage }}</p>
+          @if (errorMessage()) {
+            <div class="error-message">
+              <span>!</span>
+              {{ errorMessage() }}
+            </div>
           }
 
           <button
             type="submit"
             class="login-button"
-            [disabled]="isLoading">
-            {{ isLoading ? 'Signing in...' : 'Sign In' }}
-            <span>→</span>
+            [disabled]="isLoading()">
+
+            <span>
+              {{ isLoading() ? 'Signing in...' : 'Sign In' }}
+            </span>
+
+            @if (!isLoading()) {
+              <span class="button-arrow">→</span>
+            }
+
           </button>
 
         </form>
@@ -107,7 +163,10 @@
           <a routerLink="/signup">Sign Up</a>
         </p>
 
-        
+        <div class="security-note">
+          <span>♢</span>
+          Your workspace is protected and secure.
+        </div>
 
       </div>
 

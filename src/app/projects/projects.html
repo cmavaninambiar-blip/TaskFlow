@@ -3,8 +3,14 @@
 
   <div class="page-header">
     <div>
+      <span class="eyebrow">PROJECT MANAGEMENT</span>
       <h1>Projects</h1>
       <p>Manage your projects and track their timelines.</p>
+    </div>
+
+    <div class="header-count">
+      <span class="count-number">{{ projects().length }}</span>
+      <span class="count-label">Total Projects</span>
     </div>
   </div>
 
@@ -16,11 +22,19 @@
     <div class="error-message">{{ errorMessage() }}</div>
   }
 
-  <div class="project-form-card">
-    <h2>{{ isEditing() ? 'Edit Project' : 'Add New Project' }}</h2>
+  <section class="project-form-card">
 
-    <form [formGroup]="projectForm"
-          (ngSubmit)="isEditing() ? updateProject() : addProject()">
+    <div class="section-heading">
+      <div class="heading-icon">+</div>
+      <div>
+        <h2>{{ isEditing() ? 'Edit Project' : 'Add New Project' }}</h2>
+        <p>{{ isEditing() ? 'Update project information.' : 'Enter the details to create a new project.' }}</p>
+      </div>
+    </div>
+
+    <form
+      [formGroup]="projectForm"
+      (ngSubmit)="isEditing() ? updateProject() : addProject()">
 
       <div class="form-group">
         <label>Project Name</label>
@@ -59,65 +73,152 @@
       </div>
 
       <div class="form-actions">
-        <button type="submit">
-          {{ isEditing() ? 'Update Project' : 'Add Project' }}
+        <button type="submit" class="primary-button">
+          {{ isEditing() ? '✓ Update Project' : '+ Add Project' }}
         </button>
 
         @if (isEditing()) {
-          <button type="button" class="cancel-btn" (click)="cancelEdit()">
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="cancelEdit()">
             Cancel
           </button>
         }
       </div>
 
     </form>
-  </div>
+  </section>
 
-  <div class="projects-list-card">
-    <h2>All Projects</h2>
+  <section class="projects-list-card">
+
+    <div class="list-header">
+      <div>
+        <h2>All Projects</h2>
+        <p>View and manage your project records.</p>
+      </div>
+
+      <span class="total-badge">{{ projects().length }} Projects</span>
+    </div>
 
     @if (isLoading()) {
-      <p>Loading projects...</p>
+      <div class="loading-state">
+        <div class="loader"></div>
+        <span>Loading projects...</span>
+      </div>
     } @else if (projects().length === 0) {
-      <p>No projects found. Add your first project!</p>
+      <div class="empty-state">
+        <div class="empty-icon">📁</div>
+        <h3>No projects found</h3>
+        <p>Add your first project using the form above.</p>
+      </div>
     } @else {
 
       <div class="projects-table-wrapper">
         <table>
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Project Name</th>
-              <th>Start Date</th>
-              <th>End Date</th>
-              <th>Actions</th>
+              <th>PROJECT ID</th>
+              <th>PROJECT NAME</th>
+              <th>START DATE</th>
+              <th>END DATE</th>
+              <th>ACTIONS</th>
             </tr>
           </thead>
 
           <tbody>
-            @for (project of projects(); track project.pro_Id) {
+            @for (project of paginatedProjects(); track project.pro_Id) {
               <tr>
-                <td>{{ project.pro_Id }}</td>
-                <td>{{ project.pro_Name }}</td>
-                <td>{{ project.startDate ? (project.startDate | date:'dd MMM yyyy') : '-' }}</td>
-                <td>{{ project.endDate ? (project.endDate | date:'dd MMM yyyy') : '-' }}</td>
                 <td>
-                  <button type="button" class="edit-btn"
-                    (click)="editProject(project)">
-                    Edit
-                  </button>
+                  <span class="project-id">#{{ project.pro_Id }}</span>
+                </td>
 
-                  <button type="button" class="delete-btn"
-                    (click)="deleteProject(project.pro_Id)">
-                    Delete
-                  </button>
+                <td>
+                  <span class="project-name-cell">
+                    {{ project.pro_Name }}
+                  </span>
+                </td>
+
+                <td>
+                  {{ project.startDate ? (project.startDate | date:'dd MMM yyyy') : '-' }}
+                </td>
+
+                <td>
+                  {{ project.endDate ? (project.endDate | date:'dd MMM yyyy') : '-' }}
+                </td>
+
+                <td>
+                  <div class="project-actions">
+                    <button
+                      type="button"
+                      class="edit-btn"
+                      (click)="editProject(project)">
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      class="delete-btn"
+                      (click)="deleteProject(project.pro_Id)">
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             }
           </tbody>
         </table>
       </div>
+
+      <div class="pagination">
+
+        <div class="pagination-info">
+          Showing page <strong>{{ currentPage() }}</strong> of
+          <strong>{{ totalPages() }}</strong>
+          <span>({{ totalRecords() }} projects)</span>
+        </div>
+
+        <div class="pagination-controls">
+
+          <button
+            type="button"
+            class="pagination-button"
+            (click)="previousPage()"
+            [disabled]="currentPage() === 1 || isLoading()">
+            ← Previous
+          </button>
+
+          <span class="current-page">
+            {{ currentPage() }}
+          </span>
+
+          <button
+            type="button"
+            class="pagination-button"
+            (click)="nextPage()"
+            [disabled]="currentPage() >= totalPages() || isLoading()">
+            Next →
+          </button>
+
+        </div>
+
+        <div class="page-size-control">
+          <label for="projectPageSize">Projects per page</label>
+
+          <select
+            id="projectPageSize"
+            [value]="pageSize()"
+            (change)="changePageSize(+$any($event.target).value)">
+
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+
+          </select>
+        </div>
+
+      </div>
     }
-  </div>
+  </section>
 
 </div>

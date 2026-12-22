@@ -1,0 +1,142 @@
+
+<div class="archive-page">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">ARCHIVE MANAGEMENT</span>
+      <h1>Deleted Projects</h1>
+      <p>View and restore previously deleted projects.</p>
+    </div>
+
+    <div class="header-count">
+      <span class="count-number">{{ totalRecords() }}</span>
+      <span class="count-label">Archived Projects</span>
+    </div>
+  </div>
+
+  <div class="success-message" *ngIf="successMessage()">
+    ✓ {{ successMessage() }}
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage()">
+    ! {{ errorMessage() }}
+  </div>
+
+  <section class="archive-card">
+    <div class="list-header">
+      <div>
+        <h2>Archived Projects</h2>
+        <p>Projects that have been moved to the archive.</p>
+      </div>
+
+      <span class="total-badge">{{ totalRecords() }} Projects</span>
+    </div>
+
+    <div class="search-wrapper">
+      <span class="search-icon">⌕</span>
+      <input
+        type="text"
+        placeholder="Search by project ID or name..."
+        [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event); searchProjects()"
+        class="search-input">
+    </div>
+
+    <div *ngIf="isLoading()" class="loading-state">
+      <div class="loader"></div>
+      <span>Loading deleted projects...</span>
+    </div>
+
+    <div class="table-container"
+      *ngIf="!isLoading() && deletedProjects().length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>PROJECT ID</th>
+            <th>PROJECT NAME</th>
+            <th>START DATE</th>
+            <th>END DATE</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let project of deletedProjects()">
+            <td>
+              <span class="record-id">#{{ project.pro_Id }}</span>
+            </td>
+
+            <td>
+              <span class="record-name">{{ project.pro_Name }}</span>
+            </td>
+
+            <td>
+              {{ project.startDate ? (project.startDate | date:'mediumDate') : '-' }}
+            </td>
+
+            <td>
+              {{ project.endDate ? (project.endDate | date:'mediumDate') : '-' }}
+            </td>
+
+            <td>
+              <button
+                type="button"
+                class="restore-button"
+                (click)="restoreProject(project.pro_Id)">
+                ↶ Restore
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!isLoading() && deletedProjects().length === 0"
+      class="empty-state">
+      <div class="empty-icon">📁</div>
+
+      <h3>
+        {{ searchText() ? 'No Matching Projects' : 'No Deleted Projects' }}
+      </h3>
+
+      <p>
+        {{ searchText()
+          ? 'Try searching with a different keyword.'
+          : 'There are no deleted projects at the moment.' }}
+      </p>
+    </div>
+
+    <div class="pagination" *ngIf="!isLoading() && totalPages() > 0">
+      <div class="pagination-info">
+        Page {{ currentPage() }} of {{ totalPages() }}
+        · Total {{ totalRecords() }} deleted projects
+      </div>
+
+      <div class="pagination-buttons">
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="currentPage() === 1"
+          (click)="goToPage(currentPage() - 1)">
+          Previous
+        </button>
+
+        <button
+          type="button"
+          *ngFor="let page of pages()"
+          class="page-button"
+          [class.active]="currentPage() === page"
+          (click)="goToPage(page)">
+          {{ page }}
+        </button>
+
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="currentPage() === totalPages()"
+          (click)="goToPage(currentPage() + 1)">
+          Next
+        </button>
+      </div>
+    </div>
+  </section>
+</div>

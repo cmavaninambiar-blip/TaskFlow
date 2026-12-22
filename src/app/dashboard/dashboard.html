@@ -16,34 +16,94 @@
     Loading dashboard...
   </div>
 
-  <div class="summary-cards" *ngIf="!isLoading && !errorMessage">
+  <div *ngIf="!isLoading && !errorMessage">
 
-    <div class="card total-card">
-      <div class="card-icon">📋</div>
-      <p>Total Tasks</p>
-      <h2>{{ totalTasks }}</h2>
-      <span>All assigned tasks</span>
+    <div class="summary-cards">
+
+      <button
+        type="button"
+        class="card total-card"
+        (click)="openTasks()"
+        aria-label="View all tasks">
+
+        <div class="card-icon">▤</div>
+        <p>Total Tasks</p>
+        <h2>{{ totalTasks }}</h2>
+        <span>All assigned tasks</span>
+
+      </button>
+
+      <button
+        type="button"
+        class="card pending-card"
+        (click)="openTasks('Pending')"
+        aria-label="View pending tasks">
+
+        <div class="card-icon">◷</div>
+        <p>Pending Tasks</p>
+        <h2>{{ pendingTasks }}</h2>
+        <span>Tasks yet to complete</span>
+
+      </button>
+
+      <button
+        type="button"
+        class="card completed-card"
+        (click)="openTasks('Completed')"
+        aria-label="View completed tasks">
+
+        <div class="card-icon">✓</div>
+        <p>Completed Tasks</p>
+        <h2>{{ completedTasks }}</h2>
+        <span>Successfully completed</span>
+
+      </button>
+
+      <button
+        type="button"
+        class="card overdue-card"
+        (click)="openTasks('Overdue')"
+        aria-label="View overdue tasks">
+
+        <div class="card-icon">!</div>
+        <p>Overdue Tasks</p>
+        <h2>{{ overdueTasks }}</h2>
+        <span>Past their due date</span>
+
+      </button>
+
     </div>
 
-    <div class="card pending-card">
-      <div class="card-icon">⏳</div>
-      <p>Pending Tasks</p>
-      <h2>{{ pendingTasks }}</h2>
-      <span>Tasks yet to complete</span>
-    </div>
+    <h2 class="section-title">Workspace Overview</h2>
 
-    <div class="card completed-card">
-      <div class="card-icon">✓</div>
-      <p>Completed Tasks</p>
-      <h2>{{ completedTasks }}</h2>
-      <span>Successfully completed</span>
-    </div>
+    <div class="overview-cards">
 
-    <div class="card overdue-card">
-      <div class="card-icon">⚠</div>
-      <p>Overdue Tasks</p>
-      <h2>{{ overdueTasks }}</h2>
-      <span>Past their due date</span>
+      <button
+        type="button"
+        class="card employee-card"
+        (click)="openEmployees()"
+        aria-label="View employees">
+
+        <div class="card-icon">♙</div>
+        <p>Total Employees</p>
+        <h2>{{ totalEmployees }}</h2>
+        <span>Active employees</span>
+
+      </button>
+
+      <button
+        type="button"
+        class="card project-card"
+        (click)="openProjects()"
+        aria-label="View projects">
+
+        <div class="card-icon">▣</div>
+        <p>Total Projects</p>
+        <h2>{{ totalProjects }}</h2>
+        <span>All projects</span>
+
+      </button>
+
     </div>
 
   </div>
