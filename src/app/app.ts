@@ -182,23 +182,30 @@ export class App {
     }
   }
 
-  private async importEmployeeRows(
-    rows: Record<string, unknown>[]
-  ): Promise<ImportResult> {
+ 
+private async importEmployeeRows(
+  rows: Record<string, unknown>[]
+): Promise<ImportResult> {
 
-    const employees = rows.map(row => ({
-      emp_Name: this.getCell(
-        row,
-        'Employee Name',
-        'Emp Name',
-        'Emp_Name'
-      ),
-      age: this.getOptionalNumber(row, 'Age'),
-      designation: this.getOptionalText(row, 'Designation')
-    }));
+  const employees = rows.map(row => ({
+    emp_Name: this.getCell(
+      row,
+      'Employee Name',
+      'Emp Name',
+      'Emp_Name'
+    ),
+    age: this.getOptionalNumber(row, 'Age'),
+    designation: this.getOptionalText(row, 'Designation'),
+    userId: this.getOptionalNumber(
+      row,
+      'User ID',
+      'UserId'
+    )
+  }));
 
-    return this.apiService.importEmployees(employees).toPromise() as Promise<ImportResult>;
-  }
+  return this.apiService.importEmployees(employees).toPromise() as Promise<ImportResult>;
+}
+
 
   private async importProjectRows(
     rows: Record<string, unknown>[]
@@ -374,7 +381,7 @@ export class App {
         const rows = tasks.map(task => ({
           taskId: task.id,
           taskName: task.title,
-          status: task.isCompleted ? 'Completed' : 'Pending',
+          status: task.status ?? (task.isCompleted ? 'Completed' : 'Pending'),
           dueDate: task.dueDate
             ? new Date(task.dueDate).toLocaleDateString()
             : '',

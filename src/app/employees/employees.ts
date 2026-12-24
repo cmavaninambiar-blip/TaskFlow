@@ -2,7 +2,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ApiService, Employee, CreateEmployee } from '../api';
+import { ApiService, Employee, CreateEmployee, AppUser } from '../api';
 
 @Component({
   selector: 'app-employees',
@@ -16,8 +16,10 @@ export class Employees implements OnInit {
   private apiService = inject(ApiService);
 
   employees = signal<Employee[]>([]);
+  users = signal<AppUser[]>([]);
 
   isLoading = signal(false);
+  isSaving = signal(false);
   errorMessage = signal('');
   successMessage = signal('');
 
@@ -30,10 +32,7 @@ export class Employees implements OnInit {
   pageSize = signal(5);
 
   totalPages(): number {
-    return Math.max(
-      1,
-      Math.ceil(this.employees().length / this.pageSize())
-    );
+    return Math.max(1, Math.ceil(this.employees().length / this.pageSize()));
   }
 
   totalRecords(): number {
@@ -42,10 +41,18 @@ export class Employees implements OnInit {
 
   paginatedEmployees(): Employee[] {
     const startIndex = (this.currentPage() - 1) * this.pageSize();
+    return this.employees().slice(startIndex, startIndex + this.pageSize());
+  }
 
-    return this.employees().slice(
-      startIndex,
-      startIndex + this.pageSize()
+  availableUsers(): AppUser[] {
+    const linkedUserIds = this.employees()
+      .filter(employee => employee.emp_Id !== this.selectedEmployeeId)
+      .map(employee => employee.userId)
+      .filter((id): id is number => id !== null);
+
+    return this.users().filter(user =>
+      !linkedUserIds.includes(user.userId) ||
+      user.userId === this.employeeForm.value.userId
     );
   }
 
@@ -79,11 +86,23 @@ export class Employees implements OnInit {
     designation: ['', [
       Validators.required,
       Validators.maxLength(50)
-    ]]
+    ]],
+    userId: [null as number | null]
   });
 
   ngOnInit(): void {
+    this.loadUsers();
     this.loadEmployees();
+  }
+
+  loadUsers(): void {
+    this.apiService.getUsers().subscribe({
+      next: users => this.users.set(users),
+      error: error => {
+        console.error(error);
+        this.errorMessage.set('Unable to load login users.');
+      }
+    });
   }
 
   loadEmployees(): void {
@@ -108,32 +127,42 @@ export class Employees implements OnInit {
     });
   }
 
+  private getEmployeePayload(): CreateEmployee {
+    return {
+      emp_Name: this.employeeForm.value.emp_Name!.trim(),
+      age: this.employeeForm.value.age ?? null,
+      designation: this.employeeForm.value.designation || null,
+      userId: this.employeeForm.value.userId ?? null
+    };
+  }
+
   addEmployee(): void {
     if (this.employeeForm.invalid) {
       this.employeeForm.markAllAsTouched();
       return;
     }
 
-    const employee: CreateEmployee = {
-      emp_Name: this.employeeForm.value.emp_Name!.trim(),
-      age: this.employeeForm.value.age ?? null,
-      designation: this.employeeForm.value.designation || null
-    };
+    this.isSaving.set(true);
+    this.errorMessage.set('');
 
-    this.apiService.addEmployee(employee).subscribe({
+    this.apiService.addEmployee(this.getEmployeePayload()).subscribe({
       next: () => {
         this.successMessage.set('Employee added successfully!');
         this.employeeForm.reset();
         this.currentPage.set(1);
+        this.isSaving.set(false);
         this.loadEmployees();
 
-        setTimeout(() => {
-          this.successMessage.set('');
-        }, 3000);
+        setTimeout(() => this.successMessage.set(''), 3000);
       },
       error: error => {
         console.error(error);
-        this.errorMessage.set('Unable to add employee.');
+        this.isSaving.set(false);
+        this.errorMessage.set(
+          error.status === 409
+            ? 'This login user is already linked to another employee.'
+            : 'Unable to add employee.'
+        );
       }
     });
   }
@@ -145,7 +174,8 @@ export class Employees implements OnInit {
     this.employeeForm.patchValue({
       emp_Name: employee.emp_Name,
       age: employee.age,
-      designation: employee.designation
+      designation: employee.designation,
+      userId: employee.userId
     });
   }
 
@@ -155,25 +185,29 @@ export class Employees implements OnInit {
       return;
     }
 
-    const employee: CreateEmployee = {
-      emp_Name: this.employeeForm.value.emp_Name!.trim(),
-      age: this.employeeForm.value.age ?? null,
-      designation: this.employeeForm.value.designation || null
-    };
+    this.isSaving.set(true);
+    this.errorMessage.set('');
 
-    this.apiService.updateEmployee(this.selectedEmployeeId, employee).subscribe({
+    this.apiService.updateEmployee(
+      this.selectedEmployeeId,
+      this.getEmployeePayload()
+    ).subscribe({
       next: () => {
         this.successMessage.set('Employee updated successfully!');
+        this.isSaving.set(false);
         this.cancelEdit();
         this.loadEmployees();
 
-        setTimeout(() => {
-          this.successMessage.set('');
-        }, 3000);
+        setTimeout(() => this.successMessage.set(''), 3000);
       },
       error: error => {
         console.error(error);
-        this.errorMessage.set('Unable to update employee.');
+        this.isSaving.set(false);
+        this.errorMessage.set(
+          error.status === 409
+            ? 'This login user is already linked to another employee.'
+            : 'Unable to update employee.'
+        );
       }
     });
   }
@@ -191,9 +225,7 @@ export class Employees implements OnInit {
   confirmDelete(): void {
     const employee = this.employeeToDelete();
 
-    if (!employee) {
-      return;
-    }
+    if (!employee) return;
 
     this.apiService.deleteEmployee(employee.emp_Id).subscribe({
       next: () => {
@@ -201,16 +233,13 @@ export class Employees implements OnInit {
           'Employee moved to deleted employees successfully!'
         );
 
-        setTimeout(() => {
-          this.successMessage.set('');
-        }, 3000);
+        setTimeout(() => this.successMessage.set(''), 3000);
 
         this.employeeToDelete.set(null);
         this.loadEmployees();
       },
       error: error => {
         console.error(error);
-
         this.employeeToDelete.set(null);
 
         this.errorMessage.set(

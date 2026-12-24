@@ -92,11 +92,32 @@
           </small>
         </div>
 
+        <div class="form-group">
+          <label for="userId">Login Account (Optional)</label>
+
+          <select id="userId" formControlName="userId">
+            <option [ngValue]="null">No login account linked</option>
+
+            <option
+              *ngFor="let user of availableUsers()"
+              [ngValue]="user.userId">
+              {{ user.fullName }} ({{ user.email }})
+            </option>
+          </select>
+
+          <small>
+            Link this employee to an existing TaskFlow login account.
+          </small>
+        </div>
+
       </div>
 
       <div class="form-actions">
-        <button type="submit" class="primary-button">
-          {{ isEditing() ? '✓ Update Employee' : '+ Add Employee' }}
+        <button
+          type="submit"
+          class="primary-button"
+          [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving...' : (isEditing() ? '✓ Update Employee' : '+ Add Employee') }}
         </button>
 
         <button
@@ -138,6 +159,7 @@
               <th>EMPLOYEE</th>
               <th>AGE</th>
               <th>DESIGNATION</th>
+              <th>LOGIN ACCOUNT</th>
               <th>ACTIONS</th>
             </tr>
           </thead>
@@ -162,6 +184,17 @@
               <td>
                 <span class="designation-badge">
                   {{ employee.designation || 'Not specified' }}
+                </span>
+              </td>
+
+              <td>
+                <div class="employee-info" *ngIf="employee.userId">
+                  <span class="employee-name">{{ employee.userName || 'Linked user' }}</span>
+                  <small>{{ employee.email || '' }}</small>
+                </div>
+
+                <span *ngIf="!employee.userId" class="designation-badge">
+                  Not linked
                 </span>
               </td>
 

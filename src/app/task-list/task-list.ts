@@ -5,7 +5,7 @@ import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 
-import { ApiService, ApiTask } from '../api';
+import { ApiService, ApiTask, TaskStatus } from '../api';
 import { AuthService } from '../auth';
 
 @Component({
@@ -34,6 +34,7 @@ export class TaskList {
 
   totalCount = signal(0);
   pendingCount = signal(0);
+  inProgressCount = signal(0);
   completedCount = signal(0);
 
   filteredTasks = computed(() => this.apiTasks());
@@ -65,7 +66,14 @@ export class TaskList {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(params => {
         const status = params.get('status')?.toLowerCase() ?? 'all';
-        const validStatuses = ['all', 'pending', 'completed', 'overdue'];
+
+        const validStatuses = [
+          'all',
+          'pending',
+          'in progress',
+          'completed',
+          'overdue'
+        ];
 
         this.statusFilter.set(
           validStatuses.includes(status) ? status : 'all'
@@ -84,6 +92,7 @@ export class TaskList {
           next: summary => {
             this.totalCount.set(summary.totalTasks);
             this.pendingCount.set(summary.pendingTasks);
+            this.inProgressCount.set(summary.inProgressTasks);
             this.completedCount.set(summary.completedTasks);
           },
           error: error => {
@@ -99,11 +108,21 @@ export class TaskList {
       .subscribe({
         next: tasks => {
           this.totalCount.set(tasks.length);
+
           this.pendingCount.set(
-            tasks.filter(task => !task.isCompleted).length
+            tasks.filter(task =>
+              (task.status ?? (task.isCompleted ? 'Completed' : 'Pending')) === 'Pending'
+            ).length
           );
+
+          this.inProgressCount.set(
+            tasks.filter(task => task.status === 'In Progress').length
+          );
+
           this.completedCount.set(
-            tasks.filter(task => task.isCompleted).length
+            tasks.filter(task =>
+              (task.status ?? (task.isCompleted ? 'Completed' : 'Pending')) === 'Completed'
+            ).length
           );
         },
         error: error => {
@@ -130,6 +149,8 @@ export class TaskList {
       backendStatus = 'Completed';
     } else if (selectedStatus === 'pending') {
       backendStatus = 'Pending';
+    } else if (selectedStatus === 'in progress') {
+      backendStatus = 'In Progress';
     } else if (selectedStatus === 'overdue') {
       backendStatus = 'Overdue';
     }

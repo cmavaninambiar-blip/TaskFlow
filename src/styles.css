@@ -1,1 +1,50 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* Global TaskFlow Styles */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 15px;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #172b4d;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font-size: 14px;
+}
+
+p {
+  line-height: 1.6;
+}
+
+table {
+  font-size: 14px;
+}
+
+small {
+  font-size: 12px;
+}

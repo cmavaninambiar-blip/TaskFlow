@@ -19,27 +19,28 @@
   }
 
   @if (!isLoading() && errorMessage()) {
-  <div class="error-message">
-    {{ errorMessage() }}
+    <div class="error-message">
+      {{ errorMessage() }}
 
-    <button type="button" (click)="loadTask()">
-      Try Again
-    </button>
-  </div>
-}
+      <button type="button" (click)="loadTask()">
+        Try Again
+      </button>
+    </div>
+  }
 
-  @if (!isLoading() && task()) {
+  @if (!isLoading() && task(); as currentTask) {
 
     <div class="detail-card">
 
       <div class="detail-header">
-        <h2>{{ task()!.title }}</h2>
+        <h2>{{ currentTask.title }}</h2>
 
         <span
           class="status"
-          [class.completed]="task()!.isCompleted"
-          [class.pending]="!task()!.isCompleted">
-          {{ task()!.isCompleted ? 'Completed' : 'Pending' }}
+          [class.completed]="(currentTask.status ?? (currentTask.isCompleted ? 'Completed' : 'Pending')) === 'Completed'"
+          [class.pending]="(currentTask.status ?? (currentTask.isCompleted ? 'Completed' : 'Pending')) === 'Pending'"
+          [class.in-progress]="currentTask.status === 'In Progress'">
+          {{ currentTask.status ?? (currentTask.isCompleted ? 'Completed' : 'Pending') }}
         </span>
       </div>
 
@@ -47,37 +48,39 @@
 
         <div class="detail-item">
           <span>Task ID</span>
-          <strong>#{{ task()!.id }}</strong>
+          <strong>#{{ currentTask.id }}</strong>
         </div>
 
         <div class="detail-item">
           <span>Task Title</span>
-          <strong>{{ task()!.title }}</strong>
+          <strong>{{ currentTask.title }}</strong>
         </div>
 
         <div class="detail-item">
           <span>Status</span>
           <strong>
-            {{ task()!.isCompleted ? 'Completed' : 'Pending' }}
+            {{ currentTask.status ?? (currentTask.isCompleted ? 'Completed' : 'Pending') }}
           </strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Priority</span>
+          <strong>{{ currentTask.priority ?? 'Not set' }}</strong>
         </div>
 
         <div class="detail-item">
           <span>Due Date</span>
           <strong>
-            {{ task()!.dueDate ? (task()!.dueDate | date:'dd MMM yyyy') : 'Not set' }}
+            {{ currentTask.dueDate ? (currentTask.dueDate | date:'dd MMM yyyy') : 'Not set' }}
           </strong>
         </div>
-         <div class="detail-item">
-  <span>Priority</span>
-  <strong>{{ task()!.priority ?? 'Not set' }}</strong>
-</div>
+
       </div>
-       
+
       <div class="detail-actions">
         <button
           class="edit-button"
-          [routerLink]="['/edit-task', task()!.id]">
+          [routerLink]="['/edit-task', currentTask.id]">
           Edit Task
         </button>
 

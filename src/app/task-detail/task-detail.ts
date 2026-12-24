@@ -1,8 +1,12 @@
 
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+
 import { ApiService, ApiTask } from '../api';
+import { AuthService } from '../auth';
 
 @Component({
   selector: 'app-task-detail',
@@ -15,10 +19,14 @@ export class TaskDetail implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private apiService = inject(ApiService);
+  private authService = inject(AuthService);
+  private destroyRef = inject(DestroyRef);
 
   task = signal<ApiTask | null>(null);
   isLoading = signal(true);
   errorMessage = signal('');
+
+  isAdmin = this.authService.isAdmin();
 
   private taskId = 0;
 
@@ -28,11 +36,10 @@ export class TaskDetail implements OnInit {
   }
 
   loadTask(): void {
-
     this.errorMessage.set('');
     this.task.set(null);
 
-    if (!this.taskId || isNaN(this.taskId)) {
+    if (!this.taskId || !Number.isInteger(this.taskId)) {
       this.errorMessage.set('Invalid task ID.');
       this.isLoading.set(false);
       return;
@@ -40,26 +47,35 @@ export class TaskDetail implements OnInit {
 
     this.isLoading.set(true);
 
-    this.apiService.getTasks().subscribe({
+    const taskRequest = this.isAdmin
+      ? this.apiService.getAdminTaskById(this.taskId)
+      : this.apiService.getTasks().pipe(
+          map(tasks => tasks.find(task => task.id === this.taskId) ?? null)
+        );
 
-      next: (tasks) => {
-        const selectedTask = tasks.find(t => t.id === this.taskId);
+    taskRequest
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: selectedTask => {
+          if (selectedTask) {
+            this.task.set(selectedTask);
+          } else {
+            this.errorMessage.set('Task not found.');
+          }
 
-        if (selectedTask) {
-          this.task.set(selectedTask);
-        } else {
-          this.errorMessage.set('Task not found.');
+          this.isLoading.set(false);
+        },
+
+        error: error => {
+          console.error('Task Details API Error:', error);
+
+          this.errorMessage.set(
+            'Unable to load task details. Please try again.'
+          );
+
+          this.isLoading.set(false);
         }
-
-        this.isLoading.set(false);
-      },
-
-      error: (error) => {
-        console.error('Task Details API Error:', error);
-        this.errorMessage.set('Unable to load task details. Please try again.');
-        this.isLoading.set(false);
-      }
-    });
+      });
   }
 
   goBack(): void {

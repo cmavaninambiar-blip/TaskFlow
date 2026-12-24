@@ -27,6 +27,7 @@
 
           <div class="form-group">
             <label for="title">Task Title</label>
+
             <input
               id="title"
               type="text"
@@ -47,23 +48,31 @@
 
           <div class="form-group">
             <label for="status">Task Status</label>
-            <select id="status" formControlName="isCompleted">
-              <option [ngValue]="false">Pending</option>
-              <option [ngValue]="true">Completed</option>
+
+            <select id="status" formControlName="status">
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
             </select>
           </div>
 
           <div class="form-group">
             <label for="dueDate">Due Date</label>
+
             <input
               id="dueDate"
               type="date"
               formControlName="dueDate"
             >
+
+            <small class="helper-text">
+              Select the deadline for completing this task.
+            </small>
           </div>
 
           <div class="form-group">
             <label for="priority">Priority</label>
+
             <select id="priority" formControlName="priority">
               <option value="Low">Low</option>
               <option value="Medium">Medium</option>
@@ -79,6 +88,7 @@
           @if (isAdmin) {
             <div class="form-group">
               <label for="assignedToUserId">Assign To</label>
+
               <select
                 id="assignedToUserId"
                 formControlName="assignedToUserId"
@@ -91,6 +101,50 @@
                   </option>
                 }
               </select>
+
+              @if (isLoadingUsers()) {
+                <small>Loading employee accounts...</small>
+              }
+
+              @if (usersErrorMessage()) {
+                <small class="field-error">
+                  {{ usersErrorMessage() }}
+                  <button type="button" (click)="loadUsers()">Try Again</button>
+                </small>
+              }
+
+              <small class="helper-text">
+                Select the employee account responsible for this task.
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="pro_Id">Project</label>
+
+              <select id="pro_Id" formControlName="pro_Id">
+                <option [ngValue]="null">No project (Optional)</option>
+
+                @for (project of projects(); track project.pro_Id) {
+                  <option [ngValue]="project.pro_Id">
+                    {{ project.pro_Name }}
+                  </option>
+                }
+              </select>
+
+              @if (isLoadingProjects()) {
+                <small>Loading projects...</small>
+              }
+
+              @if (projectsErrorMessage()) {
+                <small class="field-error">
+                  {{ projectsErrorMessage() }}
+                  <button type="button" (click)="loadProjects()">Try Again</button>
+                </small>
+              }
+
+              <small class="helper-text">
+                Select the project associated with this task.
+              </small>
             </div>
           }
 
@@ -98,7 +152,7 @@
             <button
               type="submit"
               class="update-btn"
-              [disabled]="taskForm.invalid || isSaving() || isLoading()"
+              [disabled]="taskForm.invalid || isSaving() || isLoading() || isLoadingUsers() || isLoadingProjects()"
             >
               {{ isSaving() ? 'Updating...' : 'Update Task' }}
             </button>
@@ -107,6 +161,7 @@
               type="button"
               class="cancel-btn"
               (click)="cancel()"
+              [disabled]="isSaving()"
             >
               Cancel
             </button>

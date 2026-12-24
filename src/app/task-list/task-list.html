@@ -18,9 +18,7 @@
 
   <div class="error-message" *ngIf="errorMessage()">
     <span>{{ errorMessage() }}</span>
-    <button type="button" (click)="loadApiTasks()">
-      Try Again
-    </button>
+    <button type="button" (click)="loadApiTasks()">Try Again</button>
   </div>
 
   <div class="task-summary">
@@ -33,6 +31,11 @@
     <div class="summary-card">
       <span>Pending Tasks</span>
       <h2>{{ pendingCount() }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>In Progress</span>
+      <h2>{{ inProgressCount() }}</h2>
     </div>
 
     <div class="summary-card">
@@ -79,6 +82,7 @@
 
           <option value="all">All Tasks</option>
           <option value="pending">Pending</option>
+          <option value="in progress">In Progress</option>
           <option value="completed">Completed</option>
           <option value="overdue">Overdue</option>
 
@@ -109,6 +113,8 @@
                 <span>Assigned To</span>
               }
 
+              <span>Priority</span>
+              <span>Due Date</span>
               <span>Status</span>
               <span>Actions</span>
             </div>
@@ -132,10 +138,23 @@
                 }
 
                 <span
+                  class="priority"
+                  [class.high]="task.priority === 'High'"
+                  [class.medium]="task.priority === 'Medium'"
+                  [class.low]="task.priority === 'Low'">
+                  {{ task.priority || 'Medium' }}
+                </span>
+
+                <span class="due-date">
+                  {{ task.dueDate ? (task.dueDate | date:'dd MMM yyyy') : 'No due date' }}
+                </span>
+
+                <span
                   class="status"
-                  [class.completed]="task.isCompleted"
-                  [class.pending]="!task.isCompleted">
-                  {{ task.isCompleted ? 'Completed' : 'Pending' }}
+                  [class.completed]="(task.status ?? (task.isCompleted ? 'Completed' : 'Pending')) === 'Completed'"
+                  [class.pending]="(task.status ?? (task.isCompleted ? 'Completed' : 'Pending')) === 'Pending'"
+                  [class.in-progress]="task.status === 'In Progress'">
+                  {{ task.status ?? (task.isCompleted ? 'Completed' : 'Pending') }}
                 </span>
 
                 <div class="task-actions">

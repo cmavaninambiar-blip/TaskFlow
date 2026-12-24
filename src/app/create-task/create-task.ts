@@ -8,13 +8,13 @@ import {
 } from '@angular/forms';
 
 import { Router, RouterLink } from '@angular/router';
-import { ApiService, ApiTask, AppUser } from '../api';
+import { ApiService, ApiTask, AppUser, Project } from '../api';
 import { AuthService } from '../auth';
 import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-create-task',
-  imports: [ReactiveFormsModule, CommonModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './create-task.html',
   styleUrl: './create-task.css',
 })
@@ -23,8 +23,13 @@ export class CreateTask implements OnInit {
   successMessage = '';
   errorMessage = '';
   usersErrorMessage = '';
+  projectsErrorMessage = '';
+
   users: AppUser[] = [];
+  projects: Project[] = [];
+
   isLoadingUsers = false;
+  isLoadingProjects = false;
   isSubmitting = false;
 
   constructor(
@@ -41,12 +46,17 @@ export class CreateTask implements OnInit {
     ]),
     dueDate: new FormControl(''),
     assignedToUserId: new FormControl<number | null>(null),
-    priority: new FormControl<'Low' | 'Medium' | 'High'>('Medium', Validators.required)
+    pro_Id: new FormControl<number | null>(null),
+    priority: new FormControl<'Low' | 'Medium' | 'High'>(
+      'Medium',
+      Validators.required
+    )
   });
 
   ngOnInit(): void {
     if (this.authService.isAdmin()) {
       this.loadUsers();
+      this.loadProjects();
     }
   }
 
@@ -54,23 +64,52 @@ export class CreateTask implements OnInit {
     this.isLoadingUsers = true;
     this.usersErrorMessage = '';
 
-    this.apiService.getUsers().subscribe({
-      next: (users) => {
-        this.users = users;
+    // Only employees linked to an existing login account
+    // are available for task assignment.
+    this.apiService.getEmployees().subscribe({
+      next: (employees) => {
+
+        this.users = employees
+          .filter(employee => employee.userId !== null && employee.userId !== undefined)
+          .map(employee => ({
+            userId: employee.userId!,
+            fullName: employee.userName || employee.emp_Name,
+            email: employee.email || ''
+          }));
+
         this.isLoadingUsers = false;
         this.cdr.detectChanges();
       },
       error: (error) => {
-        console.error('Users API Error:', error);
-        this.usersErrorMessage = 'Unable to load users. Please try again.';
+        console.error('Employee accounts API Error:', error);
+        this.usersErrorMessage =
+          'Unable to load employee login accounts. Please try again.';
         this.isLoadingUsers = false;
         this.cdr.detectChanges();
       }
     });
   }
 
-  onSubmit(): void {
+  loadProjects(): void {
+    this.isLoadingProjects = true;
+    this.projectsErrorMessage = '';
 
+    this.apiService.getProjects().subscribe({
+      next: (projects) => {
+        this.projects = projects;
+        this.isLoadingProjects = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Projects API Error:', error);
+        this.projectsErrorMessage = 'Unable to load projects. Please try again.';
+        this.isLoadingProjects = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  onSubmit(): void {
     this.successMessage = '';
     this.errorMessage = '';
 
@@ -87,8 +126,12 @@ export class CreateTask implements OnInit {
       id: 0,
       title: this.taskForm.value.title ?? '',
       isCompleted: false,
+      status: 'Pending',
       dueDate: this.taskForm.value.dueDate || null,
       priority: this.taskForm.value.priority ?? 'Medium',
+      pro_Id: this.authService.isAdmin()
+        ? this.taskForm.value.pro_Id ?? null
+        : null,
       assignedToUserId: this.authService.isAdmin()
         ? this.taskForm.value.assignedToUserId ?? null
         : null

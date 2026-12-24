@@ -9,13 +9,18 @@ import {
   catchError,
   throwError
 } from 'rxjs';
+import { environment } from '../environments/environment';
+export type TaskStatus = 'Pending' | 'In Progress' | 'Completed';
 
 export interface ApiTask {
   id: number;
   title: string;
   isCompleted: boolean;
+  status?: TaskStatus;
   dueDate: string | null;
   priority?: 'Low' | 'Medium' | 'High';
+  emp_Id?: number | null;
+  pro_Id?: number | null;
   assignedToUserId?: number | null;
   assignedTo?: string | null;
 }
@@ -34,6 +39,7 @@ export interface DatabaseTaskResponse {
   emp_Id?: number | null;
   pro_Id?: number | null;
   status: string | null;
+  assignedToUserId?: number | null;
   assignedTo?: string | null;
   dueDate: string | null;
   priority: 'Low' | 'Medium' | 'High' | null;
@@ -53,18 +59,24 @@ export interface AppUser {
   email: string;
 }
 
+
 export interface Employee {
   emp_Id: number;
   emp_Name: string;
   age: number | null;
   designation: string | null;
+  userId: number | null;
+  userName: string | null;
+  email: string | null;
 }
 
 export interface CreateEmployee {
   emp_Name: string;
   age: number | null;
   designation: string | null;
+  userId: number | null;
 }
+
 
 export interface Project {
   pro_Id: number;
@@ -97,11 +109,33 @@ export interface AdminTaskResponse {
 export interface DashboardSummary {
   totalTasks: number;
   pendingTasks: number;
+  inProgressTasks: number;
   completedTasks: number;
   overdueTasks: number;
   totalEmployees: number;
   totalProjects: number;
 }
+
+
+export interface DashboardTask {
+  id: number;
+  title: string;
+  status: TaskStatus;
+  dueDate: string | null;
+  priority: string;
+}
+
+export interface PriorityCount {
+  priority: string;
+  count: number;
+}
+
+export interface DashboardDetails {
+  dueSoonTasks: DashboardTask[];
+  recentTasks: DashboardTask[];
+  priorityCounts: PriorityCount[];
+}
+
 
 export interface ImportResult {
   imported: number;
@@ -115,11 +149,11 @@ export interface ImportResult {
 })
 export class ApiService {
 
-  private apiUrl = 'https://localhost:7255/api/Tasks';
-  private authUrl = 'https://localhost:7255/api/Auth';
-  private employeeUrl = 'https://localhost:7255/api/Employees';
-  private projectUrl = 'https://localhost:7255/api/Projects';
-  private importUrl = 'https://localhost:7255/api/Import';
+  private apiUrl = `${environment.apiUrl}/Tasks`;
+private authUrl = `${environment.apiUrl}/Auth`;
+private employeeUrl = `${environment.apiUrl}/Employees`;
+private projectUrl = `${environment.apiUrl}/Projects`;
+private importUrl = `${environment.apiUrl}/Import`;
 
   constructor(private http: HttpClient) {}
 
@@ -155,6 +189,14 @@ export class ApiService {
       tasks
     );
   }
+  
+
+getAdminTaskById(id: number): Observable<ApiTask> {
+  return this.http.get<ApiTask>(
+    `${this.apiUrl}/admin/task/${id}`
+  );
+}
+
 
   getTasks(): Observable<ApiTask[]> {
     return this.http.get<ApiTask[]>(this.apiUrl);
@@ -171,6 +213,14 @@ export class ApiService {
       `${this.apiUrl}/admin/dashboard-summary`
     );
   }
+
+
+getAdminDashboardDetails(): Observable<DashboardDetails> {
+  return this.http.get<DashboardDetails>(
+    `${this.apiUrl}/admin/dashboard-details`
+  );
+}
+
 
   getPaginatedTasksForAdmin(
     pageNumber: number = 1,
@@ -200,10 +250,14 @@ export class ApiService {
         tasks: response.tasks.map(task => ({
           id: task.taskId,
           title: task.task_Name,
+          status: task.status as TaskStatus,
           isCompleted: task.status?.trim().toLowerCase() === 'completed',
           dueDate: task.dueDate,
           priority: task.priority ?? undefined,
-          assignedTo: task.assignedTo
+          emp_Id: task.emp_Id ?? null,
+          pro_Id: task.pro_Id ?? null,
+          assignedToUserId: task.assignedToUserId ?? null,
+          assignedTo: task.assignedTo ?? null
         }))
       }))
     );
@@ -247,9 +301,13 @@ export class ApiService {
         tasks: response.tasks.map(task => ({
           id: task.taskId,
           title: task.task_Name,
+          status: task.status as TaskStatus,
           isCompleted: task.status?.trim().toLowerCase() === 'completed',
           dueDate: task.dueDate,
           priority: task.priority ?? undefined,
+          emp_Id: task.emp_Id ?? null,
+          pro_Id: task.pro_Id ?? null,
+          assignedToUserId: task.assignedToUserId ?? null,
           assignedTo: task.assignedTo ?? null
         }))
       }))

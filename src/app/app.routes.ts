@@ -3,67 +3,81 @@ import { Routes } from '@angular/router';
 
 import { adminGuard } from './guards/admin-guard';
 import { authGuard } from './auth-guard';
-import { DeletedProjects } from './deleted-projects/deleted-projects';
-import { Welcome } from './pages/welcome/welcome';
-import { TaskList } from './task-list/task-list';
-import { TaskDetail } from './task-detail/task-detail';
-import { CreateTask } from './create-task/create-task';
-import { EditTask } from './edit-task/edit-task';
-import { Login } from './login/login';
-import { Signup } from './signup/signup';
-import { Dashboard } from './dashboard/dashboard';
-import { Employees } from './employees/employees';
-import { Projects } from './projects/projects';
-import { DeletedEmployees } from './deleted-employees/deleted-employees';
-import { DeletedTasks } from './deleted-tasks/deleted-tasks';
 
 export const routes: Routes = [
-  { path: '', component: Welcome },
-
-  { path: 'login', component: Login },
-
-  { path: 'signup', component: Signup },
-
+  {
+    path: '',
+    loadComponent: () =>
+      import('./pages/welcome/welcome').then(m => m.Welcome)
+  },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./login/login').then(m => m.Login)
+  },
+  {
+    path: 'signup',
+    loadComponent: () =>
+      import('./signup/signup').then(m => m.Signup)
+  },
   {
     path: 'dashboard',
-    component: Dashboard,
+    loadComponent: () =>
+      import('./dashboard/dashboard').then(m => m.Dashboard),
     canActivate: [authGuard, adminGuard]
   },
-
-  { path: 'tasks', component: TaskList, canActivate: [authGuard] },
-
-  { path: 'tasks/:id', component: TaskDetail, canActivate: [authGuard] },
-
-  { path: 'create-task', component: CreateTask, canActivate: [authGuard] },
-
-  { path: 'edit-task/:id', component: EditTask, canActivate: [authGuard] },
-
+  {
+    path: 'tasks',
+    loadComponent: () =>
+      import('./task-list/task-list').then(m => m.TaskList),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'tasks/:id',
+    loadComponent: () =>
+      import('./task-detail/task-detail').then(m => m.TaskDetail),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'create-task',
+    loadComponent: () =>
+      import('./create-task/create-task').then(m => m.CreateTask),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'edit-task/:id',
+    loadComponent: () =>
+      import('./edit-task/edit-task').then(m => m.EditTask),
+    canActivate: [authGuard]
+  },
   {
     path: 'employees',
-    component: Employees,
+    loadComponent: () =>
+      import('./employees/employees').then(m => m.Employees),
     canActivate: [authGuard, adminGuard]
   },
-
   {
     path: 'deleted-employees',
-    component: DeletedEmployees,
+    loadComponent: () =>
+      import('./deleted-employees/deleted-employees').then(m => m.DeletedEmployees),
     canActivate: [authGuard, adminGuard]
   },
-
   {
     path: 'deleted-tasks',
-    component: DeletedTasks,
+    loadComponent: () =>
+      import('./deleted-tasks/deleted-tasks').then(m => m.DeletedTasks),
     canActivate: [authGuard, adminGuard]
   },
-
   {
     path: 'projects',
-    component: Projects,
+    loadComponent: () =>
+      import('./projects/projects').then(m => m.Projects),
     canActivate: [authGuard, adminGuard]
   },
   {
-  path: 'deleted-projects',
-  component: DeletedProjects,
-  canActivate: [authGuard, adminGuard]
-}
+    path: 'deleted-projects',
+    loadComponent: () =>
+      import('./deleted-projects/deleted-projects').then(m => m.DeletedProjects),
+    canActivate: [authGuard, adminGuard]
+  }
 ];

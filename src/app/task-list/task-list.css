@@ -15,7 +15,7 @@
 }
 
 .page-header h1 {
-  font-size: 27px;
+  font-size: 30px;
   font-weight: 750;
   letter-spacing: -0.7px;
   margin: 0 0 7px;
@@ -26,7 +26,7 @@
 .section-header p {
   color: #64748b;
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 button {
@@ -35,7 +35,7 @@ button {
   border-radius: 8px;
   padding: 10px 15px;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
@@ -65,7 +65,7 @@ input:focus-visible {
 
 .task-summary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -99,17 +99,21 @@ input:focus-visible {
 }
 
 .summary-card:nth-child(3)::before {
+  background: #6366f1;
+}
+
+.summary-card:nth-child(4)::before {
   background: #16a34a;
 }
 
 .summary-card span {
   color: #64748b;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 
 .summary-card h2 {
-  font-size: 27px;
+  font-size: 30px;
   font-weight: 750;
   letter-spacing: -0.5px;
   color: #172b4d;
@@ -125,7 +129,7 @@ input:focus-visible {
 }
 
 .section-header h2 {
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 700;
   margin: 0 0 6px;
   color: #172b4d;
@@ -181,7 +185,7 @@ input:focus-visible {
   outline: none;
   background: transparent;
   color: #172b4d;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .search-box input:focus-visible {
@@ -201,7 +205,7 @@ input:focus-visible {
 .filter-box label,
 .page-size-control label {
   color: #64748b;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -214,7 +218,7 @@ input:focus-visible {
   border-radius: 8px;
   background: white;
   color: #334155;
-  font-size: 13px;
+  font-size: 14px;
   outline: none;
   cursor: pointer;
 }
@@ -233,17 +237,36 @@ input:focus-visible {
 .table-header,
 .task-row {
   display: grid;
-  grid-template-columns: minmax(150px, 2fr) 70px minmax(100px, 1.2fr) 100px minmax(210px, 2fr);
+  grid-template-columns:
+    minmax(140px, 1.7fr)
+    60px
+    85px
+    110px
+    105px
+    minmax(190px, 1.8fr);
   gap: 10px;
   align-items: center;
   padding: 15px 12px;
-  min-width: 750px;
+  min-width: 850px;
+}
+
+.admin-table .table-header,
+.admin-table .task-row {
+  grid-template-columns:
+    minmax(130px, 1.5fr)
+    55px
+    minmax(100px, 1.1fr)
+    80px
+    105px
+    100px
+    minmax(185px, 1.7fr);
+  min-width: 1050px;
 }
 
 .table-header {
   background: #f8fafc;
   color: #64748b;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.45px;
@@ -261,7 +284,7 @@ input:focus-visible {
 }
 
 .task-name strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 650;
   color: #26364d;
   overflow-wrap: anywhere;
@@ -269,13 +292,48 @@ input:focus-visible {
 
 .task-id {
   color: #94a3b8;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .assigned-user {
-  font-size: 12px;
+  font-size: 13px;
   color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.priority {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.priority.high {
+  background: #fff1f2;
+  color: #dc2626;
+}
+
+.priority.medium {
+  background: #fff7e6;
+  color: #a16207;
+}
+
+.priority.low {
+  background: #ecfdf5;
+  color: #15803d;
+}
+
+.due-date {
+  color: #475569;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .status {
@@ -284,7 +342,7 @@ input:focus-visible {
   width: fit-content;
   padding: 6px 10px;
   border-radius: 20px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -292,6 +350,11 @@ input:focus-visible {
 .status.pending {
   background: #fff7e6;
   color: #a16207;
+}
+
+.status.in-progress {
+  background: #eff6ff;
+  color: #2563eb;
 }
 
 .status.completed {
@@ -310,7 +373,7 @@ input:focus-visible {
 
 .task-actions button {
   padding: 7px 10px;
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
   flex-shrink: 0;
   border: 1px solid transparent;
@@ -364,17 +427,17 @@ input:focus-visible {
   text-align: center;
   padding: 42px 20px;
   color: #64748b;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .empty-state h3 {
   color: #172b4d;
-  font-size: 16px;
+  font-size: 18px;
   margin-bottom: 7px;
 }
 
 .empty-state p {
-  font-size: 13px;
+  font-size: 14px;
   margin-bottom: 17px;
 }
 
@@ -392,7 +455,7 @@ input:focus-visible {
   padding: 12px 15px;
   border-radius: 8px;
   margin-bottom: 18px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -443,13 +506,13 @@ input:focus-visible {
 
 .delete-dialog h2 {
   color: #172b4d;
-  font-size: 19px;
+  font-size: 20px;
   margin: 0 0 10px;
 }
 
 .delete-dialog p {
   color: #64748b;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -473,7 +536,7 @@ input:focus-visible {
 
 .pagination-info {
   color: #64748b;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .pagination-controls {
@@ -514,6 +577,12 @@ input:focus-visible {
   padding: 8px 10px;
 }
 
+@media (max-width: 1000px) {
+  .task-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 900px) {
   .task-section {
     padding: 17px;
@@ -539,7 +608,7 @@ input:focus-visible {
   }
 
   .task-summary {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .task-filters {
@@ -589,6 +658,10 @@ input:focus-visible {
 
   .page-header h1 {
     font-size: 24px;
+  }
+
+  .task-summary {
+    grid-template-columns: 1fr;
   }
 
   .error-message {

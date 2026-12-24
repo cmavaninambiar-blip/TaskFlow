@@ -10,6 +10,7 @@
 
   <div class="error-message" *ngIf="errorMessage">
     {{ errorMessage }}
+    <button type="button" (click)="loadDashboard()">Retry</button>
   </div>
 
   <div *ngIf="isLoading" class="loading-message">
@@ -20,57 +21,153 @@
 
     <div class="summary-cards">
 
-      <button
-        type="button"
-        class="card total-card"
-        (click)="openTasks()"
-        aria-label="View all tasks">
-
+      <button type="button" class="card total-card"
+        (click)="openTasks()" aria-label="View all tasks">
         <div class="card-icon">▤</div>
         <p>Total Tasks</p>
         <h2>{{ totalTasks }}</h2>
         <span>All assigned tasks</span>
-
       </button>
 
-      <button
-        type="button"
-        class="card pending-card"
-        (click)="openTasks('Pending')"
-        aria-label="View pending tasks">
-
+      <button type="button" class="card pending-card"
+        (click)="openTasks('Pending')" aria-label="View pending tasks">
         <div class="card-icon">◷</div>
         <p>Pending Tasks</p>
         <h2>{{ pendingTasks }}</h2>
         <span>Tasks yet to complete</span>
-
       </button>
 
-      <button
-        type="button"
-        class="card completed-card"
-        (click)="openTasks('Completed')"
-        aria-label="View completed tasks">
+      <button type="button" class="card in-progress-card"
+        (click)="openTasks('In Progress')" aria-label="View in progress tasks">
+        <div class="card-icon">↻</div>
+        <p>In Progress</p>
+        <h2>{{ inProgressTasks }}</h2>
+        <span>Currently being worked on</span>
+      </button>
 
+      <button type="button" class="card completed-card"
+        (click)="openTasks('Completed')" aria-label="View completed tasks">
         <div class="card-icon">✓</div>
         <p>Completed Tasks</p>
         <h2>{{ completedTasks }}</h2>
         <span>Successfully completed</span>
-
       </button>
 
-      <button
-        type="button"
-        class="card overdue-card"
-        (click)="openTasks('Overdue')"
-        aria-label="View overdue tasks">
-
+      <button type="button" class="card overdue-card"
+        (click)="openTasks('Overdue')" aria-label="View overdue tasks">
         <div class="card-icon">!</div>
         <p>Overdue Tasks</p>
         <h2>{{ overdueTasks }}</h2>
         <span>Past their due date</span>
-
       </button>
+
+    </div>
+
+    <h2 class="section-title">Task Analytics</h2>
+
+    <div class="analytics-grid">
+
+      <section class="dashboard-panel">
+        <h3>Task Status</h3>
+        <p class="panel-description">Distribution of all active tasks</p>
+
+        <div class="status-chart" *ngFor="let item of statusChart">
+          <div class="chart-label">
+            <span>{{ item.label }}</span>
+            <strong>{{ item.count }}</strong>
+          </div>
+          <div class="chart-track">
+            <div
+              class="chart-fill"
+              [ngClass]="item.color"
+              [style.width.%]="getStatusWidth(item.count)">
+            </div>
+          </div>
+        </div>
+
+        <p class="empty-message" *ngIf="totalTasks === 0">
+          No tasks available yet.
+        </p>
+      </section>
+
+      <section class="dashboard-panel">
+        <h3>Tasks by Priority</h3>
+        <p class="panel-description">Active tasks grouped by priority</p>
+
+        <div class="priority-chart" *ngFor="let item of priorityCounts">
+          <div class="chart-label">
+            <span>{{ item.priority }}</span>
+            <strong>{{ item.count }}</strong>
+          </div>
+          <div class="chart-track">
+            <div
+              class="chart-fill"
+              [ngClass]="'priority-' + item.priority.toLowerCase().replace(' ', '-')"
+              [style.width.%]="getPriorityWidth(item.count)">
+            </div>
+          </div>
+        </div>
+
+        <p class="empty-message" *ngIf="priorityCounts.length === 0">
+          No priority data available.
+        </p>
+      </section>
+
+    </div>
+
+    <div class="activity-grid">
+
+      <section class="dashboard-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Due Soon</h3>
+            <p class="panel-description">Tasks due within the next 7 days</p>
+          </div>
+          <button type="button" class="text-button"
+            (click)="openTasks()">View all</button>
+        </div>
+
+        <div class="task-row" *ngFor="let task of dueSoonTasks">
+          <div class="task-info">
+            <strong>{{ task.title }}</strong>
+            <span>Due {{ task.dueDate | date:'mediumDate' }}</span>
+          </div>
+          <span class="task-priority"
+            [ngClass]="'priority-' + task.priority.toLowerCase()">
+            {{ task.priority }}
+          </span>
+        </div>
+
+        <p class="empty-message" *ngIf="dueSoonTasks.length === 0">
+          No upcoming tasks.
+        </p>
+      </section>
+
+      <section class="dashboard-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Recent Tasks</h3>
+            <p class="panel-description">Latest tasks added to the workspace</p>
+          </div>
+          <button type="button" class="text-button"
+            (click)="openTasks()">View all</button>
+        </div>
+
+        <div class="task-row" *ngFor="let task of recentTasks">
+          <div class="task-info">
+            <strong>{{ task.title }}</strong>
+            <span>{{ task.status }}</span>
+          </div>
+          <span class="task-priority"
+            [ngClass]="'priority-' + task.priority.toLowerCase()">
+            {{ task.priority }}
+          </span>
+        </div>
+
+        <p class="empty-message" *ngIf="recentTasks.length === 0">
+          No recent tasks.
+        </p>
+      </section>
 
     </div>
 
@@ -78,34 +175,23 @@
 
     <div class="overview-cards">
 
-      <button
-        type="button"
-        class="card employee-card"
-        (click)="openEmployees()"
-        aria-label="View employees">
-
+      <button type="button" class="card employee-card"
+        (click)="openEmployees()" aria-label="View employees">
         <div class="card-icon">♙</div>
         <p>Total Employees</p>
         <h2>{{ totalEmployees }}</h2>
         <span>Active employees</span>
-
       </button>
 
-      <button
-        type="button"
-        class="card project-card"
-        (click)="openProjects()"
-        aria-label="View projects">
-
+      <button type="button" class="card project-card"
+        (click)="openProjects()" aria-label="View projects">
         <div class="card-icon">▣</div>
         <p>Total Projects</p>
         <h2>{{ totalProjects }}</h2>
         <span>All projects</span>
-
       </button>
 
     </div>
 
   </div>
-
 </div>

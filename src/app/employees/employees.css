@@ -17,7 +17,7 @@
 .eyebrow {
   display: block;
   color: #2563eb;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: 1.4px;
   margin-bottom: 8px;
@@ -25,7 +25,7 @@
 
 .page-header h1 {
   margin: 0;
-  font-size: 27px;
+  font-size: 30px;
   font-weight: 750;
   letter-spacing: -0.7px;
   color: #172033;
@@ -34,7 +34,7 @@
 .page-header p {
   margin: 7px 0 0;
   color: #8490a3;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .header-count {
@@ -50,7 +50,7 @@
 }
 
 .count-number {
-  font-size: 24px;
+  font-size: 27px;
   font-weight: 750;
   color: #2563eb;
 }
@@ -58,7 +58,7 @@
 .count-label {
   margin-top: 3px;
   color: #8490a3;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -97,7 +97,7 @@
 .list-header h2 {
   margin: 0;
   color: #172033;
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 700;
 }
 
@@ -105,7 +105,7 @@
 .list-header p {
   margin: 5px 0 0;
   color: #8994a6;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .form-grid {
@@ -123,35 +123,43 @@
 
 .form-group label {
   color: #465268;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 
-.form-group input {
+.form-group input,
+.form-group select {
   width: 100%;
   box-sizing: border-box;
+  min-height: 43px;
   padding: 11px 13px;
   border: 1px solid #e0e6ef;
   border-radius: 8px;
   background: #fff;
   color: #263247;
-  font-size: 13px;
+  font-family: inherit;
+  font-size: 14px;
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group select {
+  cursor: pointer;
 }
 
 .form-group input::placeholder {
   color: #a6afbd;
 }
 
-.form-group input:focus {
+.form-group input:focus,
+.form-group select:focus {
   border-color: #6695f5;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09);
 }
 
 .form-group small {
-  color: #dc2626;
-  font-size: 11px;
+  color: #8490a3;
+  font-size: 12px;
 }
 
 .form-actions {
@@ -178,7 +186,7 @@ button:disabled {
   border-radius: 8px;
   background: #2563eb;
   color: white;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .primary-button:hover {
@@ -191,7 +199,7 @@ button:disabled {
   border-radius: 8px;
   background: white;
   color: #526078;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .secondary-button:hover {
@@ -211,7 +219,7 @@ button:disabled {
   border-radius: 7px;
   background: #eff6ff;
   color: #2563eb;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -231,9 +239,9 @@ thead {
 }
 
 th {
-  padding: 13px 15px;
+  padding: 14px 15px;
   color: #8994a6;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: 0.65px;
   white-space: nowrap;
@@ -241,10 +249,10 @@ th {
 }
 
 td {
-  padding: 14px 15px;
+  padding: 15px;
   border-bottom: 1px solid #f0f2f6;
   color: #526078;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 tbody tr {
@@ -261,7 +269,7 @@ tbody tr:last-child td {
 
 .employee-id {
   color: #8793a6;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -275,19 +283,19 @@ tbody tr:last-child td {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   border-radius: 10px;
   background: #eaf1ff;
   color: #2563eb;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 750;
 }
 
 .employee-name {
   color: #263247;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -302,7 +310,7 @@ tbody tr:last-child td {
   border-radius: 6px;
   background: #f1f5f9;
   color: #526078;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -316,7 +324,7 @@ tbody tr:last-child td {
 .delete-button {
   padding: 7px 11px;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .edit-button {
@@ -345,7 +353,7 @@ tbody tr:last-child td {
   justify-content: center;
   padding: 42px 20px;
   color: #8994a6;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .loader {
@@ -372,12 +380,12 @@ tbody tr:last-child td {
 .empty-state h3 {
   margin: 0 0 6px;
   color: #344054;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .empty-state p {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .success-message,
@@ -388,7 +396,7 @@ tbody tr:last-child td {
   padding: 12px 15px;
   margin-bottom: 18px;
   border-radius: 9px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 550;
 }
 
@@ -417,7 +425,7 @@ tbody tr:last-child td {
 
 .pagination-info {
   color: #8490a3;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .pagination-info strong {
@@ -436,7 +444,7 @@ tbody tr:last-child td {
   border-radius: 7px;
   background: white;
   color: #526078;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .pagination-button:hover:not(:disabled) {
@@ -449,12 +457,12 @@ tbody tr:last-child td {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 7px;
   background: #2563eb;
   color: white;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -466,16 +474,16 @@ tbody tr:last-child td {
 
 .page-size-control label {
   color: #8490a3;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .page-size-control select {
-  padding: 7px 10px;
+  padding: 8px 10px;
   border: 1px solid #e0e6ef;
   border-radius: 7px;
   background: white;
   color: #526078;
-  font-size: 11px;
+  font-size: 13px;
   outline: none;
   cursor: pointer;
 }
@@ -520,12 +528,12 @@ tbody tr:last-child td {
 .delete-confirm-box h2 {
   margin: 0 0 12px;
   color: #172033;
-  font-size: 19px;
+  font-size: 21px;
 }
 
 .delete-confirm-box p {
   color: #647084;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -535,7 +543,7 @@ tbody tr:last-child td {
 
 .confirm-note {
   margin-top: 12px;
-  font-size: 11px !important;
+  font-size: 12px !important;
 }
 
 .confirm-actions {
@@ -550,7 +558,7 @@ tbody tr:last-child td {
   border-radius: 8px;
   background: #dc3545;
   color: white;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .confirm-delete-button:hover {
