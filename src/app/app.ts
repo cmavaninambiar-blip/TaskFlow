@@ -4,7 +4,8 @@ import {
   inject,
   ElementRef,
   ViewChild,
-  ChangeDetectorRef
+  ChangeDetectorRef,
+  HostListener
 } from '@angular/core';
 
 import {
@@ -40,8 +41,9 @@ interface ExportColumn {
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {
 
+export class App {
+  private elementRef = inject(ElementRef<HTMLElement>);
   authService = inject(AuthService);
   router = inject(Router);
 
@@ -60,13 +62,53 @@ export class App {
   importMessage = '';
   importErrors: string[] = [];
 
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    const clickedDetails = target.closest('details');
+
+    const openDropdowns: NodeListOf<HTMLDetailsElement> =
+  this.elementRef.nativeElement.querySelectorAll('details[open]');
+
+    openDropdowns.forEach((dropdown :HTMLDetailsElement)=> {
+      if (!clickedDetails || !dropdown.contains(target)) {
+        dropdown.removeAttribute('open');
+      }
+    });
+
+
+    if (
+      target.closest('.dropdown-menu a') ||
+      target.closest('.nested-menu a') ||
+      target.closest('.profile-dropdown button')
+    ) {
+      this.closeDropdowns();
+    }
+  }
+
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.closeDropdowns();
+  }
+
+  closeDropdowns(): void {
+    const openDropdowns: NodeListOf<HTMLDetailsElement> =
+  this.elementRef.nativeElement.querySelectorAll('details[open]');
+
+    openDropdowns.forEach((dropdown:HTMLDetailsElement) => {
+      dropdown.removeAttribute('open');
+    });
+  }
+
   logout(): void {
     this.authService.logout();
     this.router.navigate(['/login']);
   }
 
   startImport(type: ImportType): void {
-
+    this.closeDropdowns();
     if (this.importMessageTimer) {
       clearTimeout(this.importMessageTimer);
     }

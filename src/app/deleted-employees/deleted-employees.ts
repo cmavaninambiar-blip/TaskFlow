@@ -59,6 +59,9 @@ export class DeletedEmployees implements OnInit {
     this.apiService.restoreEmployee(id).subscribe({
       next: () => {
         this.successMessage.set('Employee restored successfully!');
+        setTimeout(() => {
+  this.successMessage.set('');
+}, 3000);
         this.loadDeletedEmployees();
       },
       error: error => {

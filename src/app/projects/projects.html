@@ -108,7 +108,7 @@
       </div>
     } @else if (projects().length === 0) {
       <div class="empty-state">
-        <div class="empty-icon">📁</div>
+        <div class="empty-icon">📂</div>
         <h3>No projects found</h3>
         <p>Add your first project using the form above.</p>
       </div>
@@ -159,7 +159,7 @@
                     <button
                       type="button"
                       class="delete-btn"
-                      (click)="deleteProject(project.pro_Id)">
+                      (click)="requestDelete(project)">
                       Delete
                     </button>
                   </div>
@@ -182,43 +182,82 @@
 
           <button
             type="button"
-            class="pagination-button"
             (click)="previousPage()"
             [disabled]="currentPage() === 1 || isLoading()">
             ← Previous
           </button>
 
-          <span class="current-page">
-            {{ currentPage() }}
-          </span>
+          <span>{{ currentPage() }}</span>
 
           <button
             type="button"
-            class="pagination-button"
             (click)="nextPage()"
-            [disabled]="currentPage() >= totalPages() || isLoading()">
+            [disabled]="currentPage() === totalPages() || isLoading()">
             Next →
           </button>
 
         </div>
 
         <div class="page-size-control">
-          <label for="projectPageSize">Projects per page</label>
+          <label for="projectPageSize">Rows per page</label>
 
           <select
             id="projectPageSize"
             [value]="pageSize()"
             (change)="changePageSize(+$any($event.target).value)">
-
             <option value="5">5</option>
             <option value="10">10</option>
             <option value="20">20</option>
-
           </select>
         </div>
 
       </div>
     }
+
   </section>
+
+  @if (projectToDelete()) {
+    <div
+      class="delete-confirm-overlay"
+      (click)="cancelDelete()">
+
+      <div
+        class="delete-confirm-box"
+        (click)="$event.stopPropagation()">
+
+        <div class="warning-icon">!</div>
+
+        <h2>Delete Project?</h2>
+
+        <p>
+          Are you sure you want to delete
+          <strong>{{ projectToDelete()?.pro_Name }}</strong>?
+        </p>
+
+        <p class="confirm-note">
+          This project will be moved to Deleted Projects.
+        </p>
+
+        <div class="confirm-actions">
+
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="cancelDelete()">
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            class="confirm-delete-button"
+            (click)="confirmDelete()">
+            Delete Project
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+  }
 
 </div>

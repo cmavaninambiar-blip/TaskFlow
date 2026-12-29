@@ -39,55 +39,46 @@
 
         <div class="form-group">
           <label for="emp_Name">Employee Name</label>
-          <input
-            id="emp_Name"
-            type="text"
-            formControlName="emp_Name"
-            placeholder="Enter employee name">
+          <input id="emp_Name" type="text" formControlName="emp_Name"
+                 placeholder="Enter employee name">
 
-          <small *ngIf="employeeForm.controls.emp_Name.touched && employeeForm.controls.emp_Name.hasError('required')">
+          <small class="error-text" *ngIf="employeeForm.controls.emp_Name.touched && employeeForm.controls.emp_Name.hasError('required')">
             Employee name is required.
           </small>
 
-          <small *ngIf="employeeForm.controls.emp_Name.touched && employeeForm.controls.emp_Name.hasError('maxlength')">
+          <small class="error-text" *ngIf="employeeForm.controls.emp_Name.touched && employeeForm.controls.emp_Name.hasError('maxlength')">
             Employee name cannot exceed 50 characters.
           </small>
         </div>
 
         <div class="form-group">
           <label for="age">Age</label>
-          <input
-            id="age"
-            type="number"
-            formControlName="age"
-            placeholder="Enter age">
+          <input id="age" type="number" formControlName="age"
+                 placeholder="Enter age">
 
-          <small *ngIf="employeeForm.controls.age.touched && employeeForm.controls.age.hasError('required')">
+          <small class="error-text" *ngIf="employeeForm.controls.age.touched && employeeForm.controls.age.hasError('required')">
             Age is required.
           </small>
 
-          <small *ngIf="employeeForm.controls.age.touched && employeeForm.controls.age.hasError('min')">
+          <small class="error-text" *ngIf="employeeForm.controls.age.touched && employeeForm.controls.age.hasError('min')">
             Age must be at least 18.
           </small>
 
-          <small *ngIf="employeeForm.controls.age.touched && employeeForm.controls.age.hasError('max')">
+          <small class="error-text" *ngIf="employeeForm.controls.age.touched && employeeForm.controls.age.hasError('max')">
             Age cannot exceed 100.
           </small>
         </div>
 
         <div class="form-group">
           <label for="designation">Designation</label>
-          <input
-            id="designation"
-            type="text"
-            formControlName="designation"
-            placeholder="Enter designation">
+          <input id="designation" type="text" formControlName="designation"
+                 placeholder="Enter designation">
 
-          <small *ngIf="employeeForm.controls.designation.touched && employeeForm.controls.designation.hasError('required')">
+          <small class="error-text" *ngIf="employeeForm.controls.designation.touched && employeeForm.controls.designation.hasError('required')">
             Designation is required.
           </small>
 
-          <small *ngIf="employeeForm.controls.designation.touched && employeeForm.controls.designation.hasError('maxlength')">
+          <small class="error-text" *ngIf="employeeForm.controls.designation.touched && employeeForm.controls.designation.hasError('maxlength')">
             Designation cannot exceed 50 characters.
           </small>
         </div>
@@ -98,9 +89,8 @@
           <select id="userId" formControlName="userId">
             <option [ngValue]="null">No login account linked</option>
 
-            <option
-              *ngFor="let user of availableUsers()"
-              [ngValue]="user.userId">
+            <option *ngFor="let user of availableUsers()"
+                    [ngValue]="user.userId">
               {{ user.fullName }} ({{ user.email }})
             </option>
           </select>
@@ -113,18 +103,13 @@
       </div>
 
       <div class="form-actions">
-        <button
-          type="submit"
-          class="primary-button"
-          [disabled]="isSaving()">
+        <button type="submit" class="primary-button"
+                [disabled]="isSaving()">
           {{ isSaving() ? 'Saving...' : (isEditing() ? '✓ Update Employee' : '+ Add Employee') }}
         </button>
 
-        <button
-          *ngIf="isEditing()"
-          type="button"
-          class="secondary-button"
-          (click)="cancelEdit()">
+        <button *ngIf="isEditing()" type="button"
+                class="secondary-button" (click)="cancelEdit()">
           Cancel
         </button>
       </div>
@@ -200,17 +185,13 @@
 
               <td>
                 <div class="actions">
-                  <button
-                    type="button"
-                    class="edit-button"
-                    (click)="editEmployee(employee)">
+                  <button type="button" class="edit-button"
+                          (click)="editEmployee(employee)">
                     Edit
                   </button>
 
-                  <button
-                    type="button"
-                    class="delete-button"
-                    (click)="requestDelete(employee)">
+                  <button type="button" class="delete-button"
+                          (click)="requestDelete(employee)">
                     Delete
                   </button>
                 </div>
@@ -238,39 +219,18 @@
 
         <div class="pagination-controls">
 
-          <button
-            type="button"
-            class="pagination-button"
-            (click)="previousPage()"
-            [disabled]="currentPage() === 1 || isLoading()">
+          <button type="button" class="pagination-button"
+                  (click)="previousPage()"
+                  [disabled]="currentPage() === 1 || isLoading()">
             ← Previous
           </button>
 
-          <span class="current-page">{{ currentPage() }}</span>
-
-          <button
-            type="button"
-            class="pagination-button"
-            (click)="nextPage()"
-            [disabled]="currentPage() >= totalPages() || isLoading()">
+          <button type="button" class="pagination-button"
+                  (click)="nextPage()"
+                  [disabled]="currentPage() === totalPages() || isLoading()">
             Next →
           </button>
 
-        </div>
-
-        <div class="page-size-control">
-          <label for="employeePageSize">Rows per page</label>
-
-          <select
-            id="employeePageSize"
-            [value]="pageSize()"
-            (change)="changePageSize(+$any($event.target).value)">
-
-            <option value="5">5</option>
-            <option value="10">10</option>
-            <option value="20">20</option>
-
-          </select>
         </div>
 
       </div>
@@ -279,9 +239,11 @@
 
   </section>
 
-  <div class="delete-confirm-overlay" *ngIf="employeeToDelete()">
+  <!-- Delete Confirmation Modal -->
+  <div class="delete-confirm-overlay" *ngIf="employeeToDelete()"
+       (click)="cancelDelete()">
 
-    <div class="delete-confirm-box">
+    <div class="delete-confirm-box" (click)="$event.stopPropagation()">
 
       <div class="warning-icon">!</div>
 
@@ -294,23 +256,18 @@
 
       <p class="confirm-note">
         This employee will be moved to Deleted Employees.
-        You can restore them later.
       </p>
 
       <div class="confirm-actions">
 
-        <button
-          type="button"
-          class="secondary-button"
-          (click)="cancelDelete()">
+        <button type="button" class="secondary-button"
+                (click)="cancelDelete()">
           Cancel
         </button>
 
-        <button
-          type="button"
-          class="confirm-delete-button"
-          (click)="confirmDelete()">
-          Yes, Delete
+        <button type="button" class="confirm-delete-button"
+                (click)="confirmDelete()">
+          Delete Employee
         </button>
 
       </div>

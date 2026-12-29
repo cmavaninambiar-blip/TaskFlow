@@ -41,6 +41,7 @@ export class Projects implements OnInit {
   isLoading = signal(false);
   errorMessage = signal('');
   successMessage = signal('');
+  projectToDelete = signal<Project | null>(null);
   isEditing = signal(false);
   selectedProjectId: number | null = null;
 
@@ -197,29 +198,46 @@ export class Projects implements OnInit {
     });
   }
 
-  deleteProject(id: number): void {
-    if (!this.isAdmin()) return;
+  requestDelete(project: Project): void {
+  if (!this.isAdmin()) return;
 
-    this.apiService.deleteProject(id).subscribe({
-      next: () => {
-        this.successMessage.set('Project deleted successfully!');
-        this.loadProjects();
+  this.projectToDelete.set(project);
+  this.errorMessage.set('');
+  this.successMessage.set('');
+}
 
-        setTimeout(() => {
-          this.successMessage.set('');
-        }, 3000);
-      },
-      error: error => {
-        console.error(error);
-        this.errorMessage.set(
-          error.status === 409
-            ? 'This project has assigned tasks. Remove or reassign those tasks first.'
-            : 'Unable to delete project.'
-        );
-      }
-    });
-  }
+cancelDelete(): void {
+  this.projectToDelete.set(null);
+}
 
+confirmDelete(): void {
+  const project = this.projectToDelete();
+
+  if (!project || !this.isAdmin()) return;
+
+  this.apiService.deleteProject(project.pro_Id).subscribe({
+    next: () => {
+      this.successMessage.set('Project deleted successfully!');
+
+      setTimeout(() => {
+        this.successMessage.set('');
+      }, 3000);
+
+      this.projectToDelete.set(null);
+      this.loadProjects();
+    },
+    error: error => {
+      console.error(error);
+      this.projectToDelete.set(null);
+
+      this.errorMessage.set(
+        error.status === 409
+          ? 'This project has assigned tasks. Remove or reassign those tasks first.'
+          : 'Unable to delete project.'
+      );
+    }
+  });
+}
   cancelEdit(): void {
     this.isEditing.set(false);
     this.selectedProjectId = null;
