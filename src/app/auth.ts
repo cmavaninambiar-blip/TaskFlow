@@ -66,6 +66,30 @@ export class AuthService {
     );
   }
 
+    forgotPassword(email: string): Observable<string> {
+    return this.http.post(
+      `${this.apiUrl}/forgot-password`,
+      { email },
+      { responseType: 'text' }
+    );
+  }
+
+  resetPassword(
+    token: string,
+    newPassword: string,
+    confirmPassword: string
+  ): Observable<string> {
+    return this.http.post(
+      `${this.apiUrl}/reset-password`,
+      {
+        token,
+        newPassword,
+        confirmPassword
+      },
+      { responseType: 'text' }
+    );
+  }
+
   isAdmin(): boolean {
     return this.role() === 'Admin';
   }
